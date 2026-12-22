@@ -279,8 +279,21 @@ html, body { overflow-x: hidden; }
   opacity: 1;
   animation: pencilSweep 1.7s linear forwards;
 }
-.check-block.writing .check-surface {
+.check-block.writing .test-surface {
   animation: writeBlock 1.7s linear forwards;
+}
+.check-surface[hidden], .test-surface[hidden] { display: none; }
+[data-panel="check"],
+[data-panel="check"] h3,
+[data-panel="check"] p,
+[data-panel="check"] .hint,
+[data-panel="check"] .qa,
+[data-panel="check"] .opt,
+[data-panel="check"] .q,
+[data-panel="check"] .a,
+[data-panel="check"] .q small,
+[data-panel="check"] .quiz {
+  color: #000;
 }
 @keyframes eraserSweep {
   0% { left: 0; top: 4%; transform: rotate(-10deg); }
@@ -466,51 +479,103 @@ html, body { overflow-x: hidden; }
   pointer-events: none;
   z-index: 20;
 }
-.side-toggle {
-  display: none;
-  width: 100%;
-  min-height: 48px;
-  border: 1px solid #4d6a73;
-  border-radius: 14px;
-  background: #34515b;
-  color: #f4f8f8;
-  font-size: 16px;
-  font-weight: 700;
-  padding: 10px 14px;
-}
+.bookmark-tab, .side-close, .side-backdrop { display: none; }
 @media (max-width: 860px) {
-  html, body { overflow: auto; }
-  .app { grid-template-columns: 1fr; height: auto; min-height: 100dvh; }
-  .side {
-    position: sticky;
+  html, body { overflow: hidden; }
+  .app { grid-template-columns: 1fr; height: 100dvh; min-height: 100dvh; }
+  .bookmark-tab {
+    display: block;
+    position: fixed;
     top: 0;
-    z-index: 3;
-    max-height: none;
-    overflow: visible;
-    padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
-    gap: 10px;
+    left: 10px;
+    z-index: 28;
+    width: 46px;
+    height: 68px;
+    padding: 0;
+    border: 0;
+    background: transparent;
   }
-  .side-toggle { display: block; }
+  .bookmark-ribbon {
+    display: block;
+    width: 46px;
+    height: 64px;
+    background:
+      linear-gradient(180deg, #f6e7b8 0%, #d7b56a 100%);
+    clip-path: polygon(0 0, 100% 0, 100% 76%, 50% 100%, 0 76%);
+    box-shadow: 0 6px 14px rgba(36, 48, 56, .22);
+    position: relative;
+  }
+  .bookmark-ribbon::before {
+    content: "";
+    position: absolute;
+    left: 13px;
+    top: 12px;
+    width: 20px;
+    height: 16px;
+    border-radius: 2px;
+    background: #f7f1e4;
+    box-shadow: inset 3px 0 0 #8d5a3a;
+  }
+  .side-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 26;
+    background: rgba(28, 40, 46, .42);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .24s ease;
+  }
+  .side-backdrop.show { opacity: 1; pointer-events: auto; }
+  .side {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 27;
+    width: min(320px, 86vw);
+    max-height: none;
+    overflow: hidden;
+    padding: 18px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+    gap: 12px;
+    transform: translateX(-105%);
+    transition: transform .28s cubic-bezier(.22,.8,.28,1);
+    box-shadow: 12px 0 28px rgba(20, 32, 38, .28);
+    touch-action: pan-y;
+  }
+  .side.open { transform: translateX(0); }
+  .side.dragging { transition: none; }
+  .side-close {
+    display: block;
+    align-self: flex-end;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid #4d6a73;
+    border-radius: 12px;
+    background: #34515b;
+    color: #f4f8f8;
+    font-size: 15px;
+    font-weight: 700;
+  }
   .side-list {
-    display: none;
-    max-height: 42vh;
+    display: flex;
+    max-height: none;
     padding-bottom: 4px;
   }
-  .side.open .side-list { display: flex; }
   .side-item { min-height: 48px; padding: 12px 12px 12px 18px; font-size: 16px; }
-  .stage { height: auto; min-height: calc(100dvh - 148px); overflow: hidden; }
+  .stage { height: 100dvh; min-height: 100dvh; overflow: hidden; }
   .screen {
     position: absolute;
     inset: 0;
     min-height: 100%;
-    padding: 18px 14px calc(40px + env(safe-area-inset-bottom, 0px));
+    padding: 78px 14px calc(40px + env(safe-area-inset-bottom, 0px));
     filter: none;
     transform: translate3d(18px, 0, 0);
   }
   .screen.out-left { transform: translate3d(-18px, 0, 0); }
   .screen.out-right { transform: translate3d(18px, 0, 0); }
   .screen.active { transform: none; }
-  .cover { padding-top: 22px; }
+  .cover { padding-top: 78px; }
   .cover-card { margin-top: 0; }
   .cover h1 { font-size: 36px; }
   .cover p { font-size: 18px; }
@@ -534,15 +599,20 @@ html, body { overflow-x: hidden; }
   .stats { flex-wrap: wrap; gap: 12px 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .screen, .panel.on, .flip-inner, .progress-bar, .toast, .wrong-plaque, .eraser, .pencil, .check-surface { transition: none; animation: none; filter: none; }
+  .screen, .panel.on, .flip-inner, .progress-bar, .toast, .wrong-plaque, .eraser, .pencil, .check-surface, .side, .side-backdrop { transition: none; animation: none; filter: none; }
   .wrong-plaque.fall { top: calc(100% + 90px); opacity: 0; }
-  .check-block.erasing .check-surface, .check-block.writing .check-surface { clip-path: none; }
+  .check-block.erasing .check-surface, .check-block.writing .test-surface { clip-path: none; }
 }
 </style>
 </head>
 <body>
 <div class="app">
-  <aside class="side">
+  <button type="button" class="bookmark-tab" id="side-toggle" aria-expanded="false" aria-controls="side" aria-label="Открыть главы">
+    <span class="bookmark-ribbon" aria-hidden="true"></span>
+  </button>
+  <div class="side-backdrop" id="side-backdrop"></div>
+  <aside class="side" id="side">
+    <button type="button" class="side-close" id="side-close">Закрыть</button>
     <h1 class="brand">
       <svg class="owl" viewBox="0 0 64 64" aria-hidden="true">
         <ellipse cx="32" cy="34" rx="17" ry="18" fill="#e4cf96"/>
@@ -565,7 +635,6 @@ html, body { overflow-x: hidden; }
       <div class="progress-wrap"><div class="progress-bar" id="bar"></div></div>
       <p class="progress-text" id="progress-text">Прогресс 0%</p>
     </div>
-    <button type="button" class="side-toggle" id="side-toggle" aria-expanded="false" aria-controls="side-list">Список глав</button>
     <div class="side-list" id="side-list">
       <button type="button" class="side-item" data-go="glava-1"><span>1</span><b>История как наука</b></button>
 <button type="button" class="side-item" data-go="glava-2"><span>2</span><b>Рождение Руси</b></button>
@@ -660,14 +729,16 @@ html, body { overflow-x: hidden; }
     <button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 1</small>Что является объектом исторической науки?</span><span class="a" hidden><strong>Ответ.</strong> Прошлое человеческого общества во всем его многообразии: хозяйство, власть, войны, вера, культура и судьбы людей.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 2</small>Чем предмет истории отличается от объекта?</span><span class="a" hidden><strong>Ответ.</strong> Предмет уже объекта. Это конкретная сторона прошлого, которую выделяет исследователь, например становление государства или культура одной эпохи.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 3</small>Чем методология отличается от метода?</span><span class="a" hidden><strong>Ответ.</strong> Метод отвечает на вопрос, как исследовать. Методология отвечает, на каких основаниях строить исследование и как понимать исторический процесс.</span></button>
     <button type="button" class="take-test" hidden>Пройти тест</button>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
-    </div>
-    <div class="quiz" data-correct="0" data-answer="0" hidden>
-      <h3>Короткая проверка</h3>
+    <div class="test-surface" hidden>
+    <div class="quiz" data-correct="0" data-answer="0">
+      <h3>Тест</h3>
       <p>Что требует принцип историзма?</p>
       <button type="button" class="opt" data-value="0">Рассматривать явление в его времени, а не только мерками сегодняшнего дня.</button><button type="button" class="opt" data-value="1">Объяснять прошлое только сегодняшними оценками.</button><button type="button" class="opt" data-value="2">Изучать историю без опоры на источники.</button>
       <p class="result" hidden></p>
+    </div>
+    </div>
+    <span class="eraser" aria-hidden="true"></span>
+    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -714,14 +785,16 @@ html, body { overflow-x: hidden; }
     <button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 1</small>Какую дату обычно считают условным началом единого государства Русь?</span><span class="a" hidden><strong>Ответ.</strong> 882 год, когда князь Олег захватил Киев и объединил северный и южный центры под одной княжеской властью.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 2</small>Что сделала княгиня Ольга после гибели Игоря?</span><span class="a" hidden><strong>Ответ.</strong> Установила уроки, то есть размеры дани, и погосты, места ее сбора.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 3</small>После смерти какого князя в 1132 году Русь окончательно вступила в раздробленность?</span><span class="a" hidden><strong>Ответ.</strong> После смерти Мстислава Великого.</span></button>
     <button type="button" class="take-test" hidden>Пройти тест</button>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
-    </div>
-    <div class="quiz" data-correct="0" data-answer="0" hidden>
-      <h3>Короткая проверка</h3>
+    <div class="test-surface" hidden>
+    <div class="quiz" data-correct="0" data-answer="0">
+      <h3>Тест</h3>
       <p>В каком году князь Владимир крестил Русь?</p>
       <button type="button" class="opt" data-value="0">988 год</button><button type="button" class="opt" data-value="1">882 год</button><button type="button" class="opt" data-value="2">1132 год</button>
       <p class="result" hidden></p>
+    </div>
+    </div>
+    <span class="eraser" aria-hidden="true"></span>
+    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -768,14 +841,16 @@ html, body { overflow-x: hidden; }
     <button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 1</small>С чьей деятельностью связана славянская письменность?</span><span class="a" hidden><strong>Ответ.</strong> С деятельностью Кирилла и Мефодия во второй половине IX века.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 2</small>При каком князе в Киеве построили Софийский собор?</span><span class="a" hidden><strong>Ответ.</strong> При Ярославе Мудром. Собор стал символом столицы.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 3</small>Почему православие помогало единству земель после распада политического единства?</span><span class="a" hidden><strong>Ответ.</strong> Вера оставалась общей. Митрополия связывала земли, а позднее церковный центр сместился во Владимир, затем в Москву.</span></button>
     <button type="button" class="take-test" hidden>Пройти тест</button>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
-    </div>
-    <div class="quiz" data-correct="0" data-answer="0" hidden>
-      <h3>Короткая проверка</h3>
+    <div class="test-surface" hidden>
+    <div class="quiz" data-correct="0" data-answer="0">
+      <h3>Тест</h3>
       <p>Что стало общей рамкой высокой культуры Древней Руси после крещения?</p>
       <button type="button" class="opt" data-value="0">Православие: книги, храм, икона и представления о власти.</button><button type="button" class="opt" data-value="1">Только деревянное зодчество без письменности.</button><button type="button" class="opt" data-value="2">Латинская книжность католического Запада.</button>
       <p class="result" hidden></p>
+    </div>
+    </div>
+    <span class="eraser" aria-hidden="true"></span>
+    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -822,14 +897,16 @@ html, body { overflow-x: hidden; }
     <button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 1</small>Когда произошла первая встреча русских князей с монгольским войском?</span><span class="a" hidden><strong>Ответ.</strong> В 1223 году на реке Калке. Русские князья и половцы потерпели поражение.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 2</small>В чем выражалась зависимость русских земель от Орды?</span><span class="a" hidden><strong>Ответ.</strong> В дани, в ханском ярлыке на княжение и в праве Орды вмешиваться в русские дела.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 3</small>Какие победы Александра Невского остановили угрозу с северо-запада?</span><span class="a" hidden><strong>Ответ.</strong> Победа над шведами на Неве в июле 1240 года и победа на Чудском озере 5 апреля 1242 года.</span></button>
     <button type="button" class="take-test" hidden>Пройти тест</button>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
-    </div>
-    <div class="quiz" data-correct="0" data-answer="0" hidden>
-      <h3>Короткая проверка</h3>
+    <div class="test-surface" hidden>
+    <div class="quiz" data-correct="0" data-answer="0">
+      <h3>Тест</h3>
       <p>Когда пал Киев во время нашествия Батыя?</p>
       <button type="button" class="opt" data-value="0">В декабре 1240 года</button><button type="button" class="opt" data-value="1">В 1223 году</button><button type="button" class="opt" data-value="2">В 1480 году</button>
       <p class="result" hidden></p>
+    </div>
+    </div>
+    <span class="eraser" aria-hidden="true"></span>
+    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -876,14 +953,16 @@ html, body { overflow-x: hidden; }
     <button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 1</small>Какой год считают концом ордынской зависимости Руси?</span><span class="a" hidden><strong>Ответ.</strong> 1480 год, стояние на реке Угре. Ахмат отступил, и зависимость от Орды закончилась.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 2</small>Когда был принят Судебник Ивана III?</span><span class="a" hidden><strong>Ответ.</strong> В 1497 году. Это был первый общерусский свод законов после долгой раздробленности.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 3</small>Какие земли присоединил Василий III?</span><span class="a" hidden><strong>Ответ.</strong> Псков в 1510 году, Смоленск в 1514 году и Рязань в 1521 году.</span></button>
     <button type="button" class="take-test" hidden>Пройти тест</button>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
-    </div>
-    <div class="quiz" data-correct="0" data-answer="0" hidden>
-      <h3>Короткая проверка</h3>
+    <div class="test-surface" hidden>
+    <div class="quiz" data-correct="0" data-answer="0">
+      <h3>Тест</h3>
       <p>В каком году Новгород был окончательно присоединен к Москве?</p>
       <button type="button" class="opt" data-value="0">1478 год</button><button type="button" class="opt" data-value="1">1380 год</button><button type="button" class="opt" data-value="2">1510 год</button>
       <p class="result" hidden></p>
+    </div>
+    </div>
+    <span class="eraser" aria-hidden="true"></span>
+    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -930,14 +1009,16 @@ html, body { overflow-x: hidden; }
     <button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 1</small>Когда была взята Казань?</span><span class="a" hidden><strong>Ответ.</strong> 2 октября 1552 года. В 1556 году к России присоединили Астрахань, и Волга оказалась в руках Москвы.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 2</small>Дала ли Ливонская война России выход к Балтийскому морю?</span><span class="a" hidden><strong>Ответ.</strong> Нет. Война шла с 1558 по 1583 год. Россия потеряла завоевания в Ливонии и не получила выхода к морю.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 3</small>Что вернул России Тявзинский мир 1595 года?</span><span class="a" hidden><strong>Ответ.</strong> Ям, Копорье, Ивангород и Корелу. Нарва осталась за Швецией.</span></button>
     <button type="button" class="take-test" hidden>Пройти тест</button>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
-    </div>
-    <div class="quiz" data-correct="0" data-answer="0" hidden>
-      <h3>Короткая проверка</h3>
+    <div class="test-surface" hidden>
+    <div class="quiz" data-correct="0" data-answer="0">
+      <h3>Тест</h3>
       <p>Чем стал поход Ермака для Сибири?</p>
       <button type="button" class="opt" data-value="0">Началом присоединения Сибири, а не его завершением.</button><button type="button" class="opt" data-value="1">Полным и окончательным закреплением всей Сибири.</button><button type="button" class="opt" data-value="2">Выходом России к Балтийскому морю.</button>
       <p class="result" hidden></p>
+    </div>
+    </div>
+    <span class="eraser" aria-hidden="true"></span>
+    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -984,14 +1065,16 @@ html, body { overflow-x: hidden; }
     <button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 1</small>В каком году Иван IV венчался на царство?</span><span class="a" hidden><strong>Ответ.</strong> В 1547 году. Он стал первым русским царем.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 2</small>Какой свод законов приняли в 1550 году?</span><span class="a" hidden><strong>Ответ.</strong> Новый Судебник. Он усилил центральный суд, ограничил произвол наместников и подтвердил Юрьев день.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 3</small>Чем обернулась опричнина?</span><span class="a" hidden><strong>Ответ.</strong> Террором, хозяйственным разорением и страхом перед властью. Опричнину отменили в 1572 году.</span></button>
     <button type="button" class="take-test" hidden>Пройти тест</button>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
-    </div>
-    <div class="quiz" data-correct="0" data-answer="0" hidden>
-      <h3>Короткая проверка</h3>
+    <div class="test-surface" hidden>
+    <div class="quiz" data-correct="0" data-answer="0">
+      <h3>Тест</h3>
       <p>В какие годы длилась опричнина?</p>
       <button type="button" class="opt" data-value="0">С 1565 по 1572 год</button><button type="button" class="opt" data-value="1">С 1547 по 1550 год</button><button type="button" class="opt" data-value="2">С 1581 по 1584 год</button>
       <p class="result" hidden></p>
+    </div>
+    </div>
+    <span class="eraser" aria-hidden="true"></span>
+    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -1038,14 +1121,16 @@ html, body { overflow-x: hidden; }
     <button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 1</small>С какого события обычно начинают Смутное время?</span><span class="a" hidden><strong>Ответ.</strong> С 1598 года, когда пресеклась московская ветвь Рюриковичей и умер царь Федор Иванович.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 2</small>Кто собрал и возглавил второе ополчение?</span><span class="a" hidden><strong>Ответ.</strong> Купец Кузьма Минин собрал средства, военное руководство принял князь Дмитрий Пожарский. В октябре 1612 года ополчение освободило Москву.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 3</small>Кого избрал Земский собор в 1613 году?</span><span class="a" hidden><strong>Ответ.</strong> Михаила Романова.</span></button>
     <button type="button" class="take-test" hidden>Пройти тест</button>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
-    </div>
-    <div class="quiz" data-correct="0" data-answer="0" hidden>
-      <h3>Короткая проверка</h3>
+    <div class="test-surface" hidden>
+    <div class="quiz" data-correct="0" data-answer="0">
+      <h3>Тест</h3>
       <p>Когда второе ополчение освободило Москву?</p>
       <button type="button" class="opt" data-value="0">В октябре 1612 года</button><button type="button" class="opt" data-value="1">В 1598 году</button><button type="button" class="opt" data-value="2">В 1618 году</button>
       <p class="result" hidden></p>
+    </div>
+    </div>
+    <span class="eraser" aria-hidden="true"></span>
+    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -1092,14 +1177,16 @@ html, body { overflow-x: hidden; }
     <button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 1</small>Что закрепило Соборное уложение 1649 года?</span><span class="a" hidden><strong>Ответ.</strong> Крепостное право: урочные лета отменялись, сыск беглых крестьян становился бессрочным. Посадских людей прикрепили к тяглу.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 2</small>Что решила Переяславская рада в 1654 году?</span><span class="a" hidden><strong>Ответ.</strong> Переход Войска Запорожского под власть русского царя.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 3</small>Когда отменили местничество?</span><span class="a" hidden><strong>Ответ.</strong> В 1682 году, при Федоре Алексеевиче.</span></button>
     <button type="button" class="take-test" hidden>Пройти тест</button>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
-    </div>
-    <div class="quiz" data-correct="0" data-answer="0" hidden>
-      <h3>Короткая проверка</h3>
+    <div class="test-surface" hidden>
+    <div class="quiz" data-correct="0" data-answer="0">
+      <h3>Тест</h3>
       <p>Что вернуло России Андрусовское перемирие 1667 года?</p>
       <button type="button" class="opt" data-value="0">Смоленск и закрепление Левобережной Украины.</button><button type="button" class="opt" data-value="1">Выход к Балтийскому морю.</button><button type="button" class="opt" data-value="2">Полную отмену крепостного права.</button>
       <p class="result" hidden></p>
+    </div>
+    </div>
+    <span class="eraser" aria-hidden="true"></span>
+    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -1146,14 +1233,16 @@ html, body { overflow-x: hidden; }
     <button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 1</small>Когда Россия взяла Азов при Петре I?</span><span class="a" hidden><strong>Ответ.</strong> В 1696 году, после неудачи первого похода 1695 года. Черное море при этом осталось закрытым.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 2</small>Когда произошла Полтавская битва?</span><span class="a" hidden><strong>Ответ.</strong> 27 июня 1709 года. Русская армия разгромила главные силы Карла XII.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 3</small>Что дал России Ништадтский мир 1721 года?</span><span class="a" hidden><strong>Ответ.</strong> Лифляндию, Эстляндию, Ингрию, часть Карелии и Выборг. Россия закрепилась на Балтийском море.</span></button>
     <button type="button" class="take-test" hidden>Пройти тест</button>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
-    </div>
-    <div class="quiz" data-correct="0" data-answer="0" hidden>
-      <h3>Короткая проверка</h3>
+    <div class="test-surface" hidden>
+    <div class="quiz" data-correct="0" data-answer="0">
+      <h3>Тест</h3>
       <p>Сколько длилась Северная война?</p>
       <button type="button" class="opt" data-value="0">С 1700 по 1721 год</button><button type="button" class="opt" data-value="1">С 1695 по 1696 год</button><button type="button" class="opt" data-value="2">С 1722 по 1723 год</button>
       <p class="result" hidden></p>
+    </div>
+    </div>
+    <span class="eraser" aria-hidden="true"></span>
+    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -1200,14 +1289,16 @@ html, body { overflow-x: hidden; }
     <button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 1</small>Какой высший орган управления учредил Петр в 1711 году?</span><span class="a" hidden><strong>Ответ.</strong> Сенат.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 2</small>Чем заменили патриаршество в 1721 году?</span><span class="a" hidden><strong>Ответ.</strong> Святейшим Синодом, коллегиальным органом управления церковью. Патриаршество упразднили.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 3</small>Что установила Табель о рангах 1722 года?</span><span class="a" hidden><strong>Ответ.</strong> Единую лестницу чинов военной, гражданской и придворной службы. Продвижение зависело не только от породы, но и от службы.</span></button>
     <button type="button" class="take-test" hidden>Пройти тест</button>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
-    </div>
-    <div class="quiz" data-correct="0" data-answer="0" hidden>
-      <h3>Короткая проверка</h3>
+    <div class="test-surface" hidden>
+    <div class="quiz" data-correct="0" data-answer="0">
+      <h3>Тест</h3>
       <p>Что сохранилось при петровских преобразованиях?</p>
       <button type="button" class="opt" data-value="0">Крепостное право, которое получило новые формы.</button><button type="button" class="opt" data-value="1">Патриаршество как самостоятельная церковная власть.</button><button type="button" class="opt" data-value="2">Стрелецкое войско как основа армии.</button>
       <p class="result" hidden></p>
+    </div>
+    </div>
+    <span class="eraser" aria-hidden="true"></span>
+    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -1254,14 +1345,16 @@ html, body { overflow-x: hidden; }
     <button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 1</small>Почему после смерти Петра I власть стала неустойчивой?</span><span class="a" hidden><strong>Ответ.</strong> Указ 1722 года позволил государю назначать наследника, но Петр умер, не оставив такого распоряжения. Твердого порядка престолонаследия не было.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 2</small>Чем закончилась попытка верховников ограничить власть Анны Иоанновны?</span><span class="a" hidden><strong>Ответ.</strong> Анна сначала подписала кондиции, а затем разорвала их, опираясь на дворянство и гвардию.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 3</small>Что дал дворянам Манифест 1762 года?</span><span class="a" hidden><strong>Ответ.</strong> Освобождение от обязательной службы.</span></button>
     <button type="button" class="take-test" hidden>Пройти тест</button>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
-    </div>
-    <div class="quiz" data-correct="0" data-answer="0" hidden>
-      <h3>Короткая проверка</h3>
+    <div class="test-surface" hidden>
+    <div class="quiz" data-correct="0" data-answer="0">
+      <h3>Тест</h3>
       <p>Какие годы называют эпохой дворцовых переворотов?</p>
       <button type="button" class="opt" data-value="0">С 1725 по 1762 год</button><button type="button" class="opt" data-value="1">С 1682 по 1725 год</button><button type="button" class="opt" data-value="2">С 1762 по 1796 год</button>
       <p class="result" hidden></p>
+    </div>
+    </div>
+    <span class="eraser" aria-hidden="true"></span>
+    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -1308,14 +1401,16 @@ html, body { overflow-x: hidden; }
     <button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 1</small>Какой мир завершил первую русско-турецкую войну при Екатерине II?</span><span class="a" hidden><strong>Ответ.</strong> Кючук-Кайнарджийский мир 1774 года.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 2</small>В каком году Крым был присоединен к России?</span><span class="a" hidden><strong>Ответ.</strong> В 1783 году.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 3</small>В какие годы произошли разделы Речи Посполитой?</span><span class="a" hidden><strong>Ответ.</strong> В 1772, 1793 и 1795 годах. После третьего раздела Речь Посполитая исчезла с карты.</span></button>
     <button type="button" class="take-test" hidden>Пройти тест</button>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
-    </div>
-    <div class="quiz" data-correct="0" data-answer="0" hidden>
-      <h3>Короткая проверка</h3>
+    <div class="test-surface" hidden>
+    <div class="quiz" data-correct="0" data-answer="0">
+      <h3>Тест</h3>
       <p>Что подтвердил Ясский мир 1791 года?</p>
       <button type="button" class="opt" data-value="0">Присоединение Крыма и закрепление за Россией земель между Южным Бугом и Днестром.</button><button type="button" class="opt" data-value="1">Возвращение Крыма Османской империи.</button><button type="button" class="opt" data-value="2">Выход России из Семилетней войны.</button>
       <p class="result" hidden></p>
+    </div>
+    </div>
+    <span class="eraser" aria-hidden="true"></span>
+    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -1362,14 +1457,16 @@ html, body { overflow-x: hidden; }
     <button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 1</small>В каком году начала работу Уложенная комиссия?</span><span class="a" hidden><strong>Ответ.</strong> В 1767 году. Нового уложения она так и не создала.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 2</small>Когда произошло восстание Емельяна Пугачева?</span><span class="a" hidden><strong>Ответ.</strong> С 1773 по 1775 год. В 1775 году Пугачева казнили в Москве.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 3</small>Что закрепили Жалованные грамоты 1785 года?</span><span class="a" hidden><strong>Ответ.</strong> Права дворянства и городов. Дворяне подтвердили свободу от обязательной службы и сословное самоуправление.</span></button>
     <button type="button" class="take-test" hidden>Пройти тест</button>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
-    </div>
-    <div class="quiz" data-correct="0" data-answer="0" hidden>
-      <h3>Короткая проверка</h3>
+    <div class="test-surface" hidden>
+    <div class="quiz" data-correct="0" data-answer="0">
+      <h3>Тест</h3>
       <p>В каком году Екатерина II провела губернскую реформу?</p>
       <button type="button" class="opt" data-value="0">1775 год</button><button type="button" class="opt" data-value="1">1762 год</button><button type="button" class="opt" data-value="2">1785 год</button>
       <p class="result" hidden></p>
+    </div>
+    </div>
+    <span class="eraser" aria-hidden="true"></span>
+    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -1416,14 +1513,16 @@ html, body { overflow-x: hidden; }
     <button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 1</small>Когда был основан Московский университет?</span><span class="a" hidden><strong>Ответ.</strong> В 1755 году.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 2</small>Кто создал Зимний дворец, Смольный монастырь и Большой дворец в Царском Селе?</span><span class="a" hidden><strong>Ответ.</strong> Франческо Бартоломео Растрелли. В середине века господствовало барокко.</span></button><button type="button" class="qa" aria-expanded="false"><span class="q"><small>Вопрос 3</small>В каком году открыли «Медный всадник»?</span><span class="a" hidden><strong>Ответ.</strong> В 1782 году. Его создал Этьен Фальконе.</span></button>
     <button type="button" class="take-test" hidden>Пройти тест</button>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
-    </div>
-    <div class="quiz" data-correct="0" data-answer="0" hidden>
-      <h3>Короткая проверка</h3>
+    <div class="test-surface" hidden>
+    <div class="quiz" data-correct="0" data-answer="0">
+      <h3>Тест</h3>
       <p>Какой стала высокая культура России в XVIII веке?</p>
       <button type="button" class="opt" data-value="0">Более светской: государство создавало школы, печать и научные учреждения.</button><button type="button" class="opt" data-value="1">Только церковной, без светской школы и печати.</button><button type="button" class="opt" data-value="2">Полностью одинаковой для дворянства и крепостной деревни.</button>
       <p class="result" hidden></p>
+    </div>
+    </div>
+    <span class="eraser" aria-hidden="true"></span>
+    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -1629,21 +1728,73 @@ html, body { overflow-x: hidden; }
     for (var i = 0; i < buttons.length; i++) {
       buttons[i].classList.toggle("on", buttons[i].getAttribute("data-go") === name);
     }
-    var side = document.querySelector(".side");
-    var toggle = document.getElementById("side-toggle");
-    if (side) side.classList.remove("open");
-    if (toggle) toggle.setAttribute("aria-expanded", "false");
+    setSideOpen(false);
     window.setTimeout(function () { from.classList.remove("out-left", "out-right"); }, 580);
+  }
+
+  function setSideOpen(open) {
+    var side = document.getElementById("side");
+    var toggle = document.getElementById("side-toggle");
+    var backdrop = document.getElementById("side-backdrop");
+    if (!side) return;
+    side.classList.toggle("open", open);
+    side.classList.remove("dragging");
+    side.style.transform = "";
+    if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (backdrop) backdrop.classList.toggle("show", open);
   }
 
   var sideToggle = document.getElementById("side-toggle");
   if (sideToggle) {
     sideToggle.addEventListener("click", function () {
-      var side = document.querySelector(".side");
-      var open = !side.classList.contains("open");
-      side.classList.toggle("open", open);
-      sideToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      var side = document.getElementById("side");
+      setSideOpen(!side.classList.contains("open"));
     });
+  }
+  var sideClose = document.getElementById("side-close");
+  if (sideClose) sideClose.addEventListener("click", function () { setSideOpen(false); });
+  var sideBackdrop = document.getElementById("side-backdrop");
+  if (sideBackdrop) sideBackdrop.addEventListener("click", function () { setSideOpen(false); });
+
+  var sidePanel = document.getElementById("side");
+  if (sidePanel) {
+    var swipeX = 0;
+    var swipeY = 0;
+    var swipeDX = 0;
+    var swiping = false;
+    sidePanel.addEventListener("pointerdown", function (event) {
+      if (!sidePanel.classList.contains("open")) return;
+      swipeX = event.clientX;
+      swipeY = event.clientY;
+      swipeDX = 0;
+      swiping = true;
+    });
+    sidePanel.addEventListener("pointermove", function (event) {
+      if (!swiping) return;
+      var dx = event.clientX - swipeX;
+      var dy = event.clientY - swipeY;
+      if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) {
+        swiping = false;
+        sidePanel.classList.remove("dragging");
+        sidePanel.style.transform = "";
+        return;
+      }
+      if (dx >= 0) return;
+      swipeDX = dx;
+      sidePanel.classList.add("dragging");
+      sidePanel.style.transform = "translateX(" + dx + "px)";
+    });
+    function endSwipe() {
+      if (!swiping && !sidePanel.classList.contains("dragging")) return;
+      var shouldClose = swipeDX < -56;
+      swiping = false;
+      swipeDX = 0;
+      sidePanel.classList.remove("dragging");
+      sidePanel.style.transform = "";
+      if (shouldClose) setSideOpen(false);
+    }
+    sidePanel.addEventListener("pointerup", endSwipe);
+    sidePanel.addEventListener("pointercancel", endSwipe);
   }
 
   document.body.addEventListener("click", function (event) {
@@ -1689,13 +1840,7 @@ html, body { overflow-x: hidden; }
     }
     var take = event.target.closest(".take-test");
     if (take) {
-      var checkPanel = take.closest(".panel");
-      var quizBox = checkPanel ? checkPanel.querySelector(".quiz") : null;
-      take.hidden = true;
-      if (quizBox) {
-        quizBox.hidden = false;
-        quizBox.scrollIntoView({ block: "nearest", behavior: "smooth" });
-      }
+      startTest(take.closest(".panel"));
       return;
     }
     var opt = event.target.closest(".opt");
@@ -1772,23 +1917,30 @@ html, body { overflow-x: hidden; }
     if (!mixed && quizzes.length) shuffleQuizzes();
   }
 
-  function playBlockSwap(panel) {
+  function showTestBlock(panel) {
+    var checkSurface = panel.querySelector(".check-surface");
+    var testSurface = panel.querySelector(".test-surface");
+    if (checkSurface) checkSurface.hidden = true;
+    if (testSurface) testSurface.hidden = false;
+  }
+
+  function startTest(panel) {
+    if (!panel || panel.getAttribute("data-testing") === "1") return;
     var block = panel.querySelector(".check-block");
-    var title = panel.querySelector(".check-title");
     var button = panel.querySelector(".take-test");
-    if (!block || !title) return;
+    if (!block) return;
+    panel.setAttribute("data-testing", "1");
+    if (button) button.hidden = true;
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) {
-      title.textContent = "Тест";
-      if (button) button.hidden = false;
+      showTestBlock(panel);
       return;
     }
     block.classList.remove("writing");
     block.classList.add("erasing");
     window.setTimeout(function () {
       block.classList.remove("erasing");
-      title.textContent = "Тест";
-      if (button) button.hidden = false;
+      showTestBlock(panel);
       block.classList.add("writing");
       window.setTimeout(function () { block.classList.remove("writing"); }, 1720);
     }, 1820);
@@ -1803,7 +1955,8 @@ html, body { overflow-x: hidden; }
       if (questions[i].getAttribute("data-opened") !== "1") return;
     }
     panel.setAttribute("data-ready", "1");
-    playBlockSwap(panel);
+    var button = panel.querySelector(".take-test");
+    if (button) button.hidden = false;
   }
 
   shuffleQuizzes();
