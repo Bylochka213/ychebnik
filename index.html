@@ -598,6 +598,58 @@ html, body { overflow-x: hidden; }
   .toast { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
   .stats { flex-wrap: wrap; gap: 12px 18px; }
 }
+
+.variant-pick {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+.variant-btn {
+  min-height: 64px;
+  padding: 14px 10px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: #000;
+  font-size: 18px;
+  font-weight: 750;
+  box-shadow: var(--shadow);
+}
+.variant-btn.on { background: var(--side); color: #f4f8f8; border-color: var(--side); }
+.final-lead, .final-q p, .final-score, .final-detail { color: #000; }
+.final-q { margin: 0 0 18px; }
+.final-q h3 { margin: 0 0 8px; color: #000; font-size: 18px; }
+.final-q .opt { color: #000; }
+.final-q .opt:disabled { cursor: default; transform: none; }
+.final-result {
+  margin-top: 8px;
+  padding: 18px 18px 8px;
+  border-radius: 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.final-score { margin: 0 0 8px; font-size: 24px; font-weight: 750; }
+.final-detail { margin: 0 0 12px; font-size: 18px; }
+.final-again {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  margin: 8px 0 12px;
+  border-radius: 16px;
+  border: 0;
+  background: var(--accent);
+  color: #f7fbfb;
+  font-size: 18px;
+  font-weight: 700;
+}
+@media (max-width: 860px) {
+  .variant-pick { grid-template-columns: 1fr; }
+  .variant-btn { width: 100%; }
+  #final-quiz, #final-result, #variant-pick { scroll-margin-top: 84px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .screen, .panel.on, .flip-inner, .progress-bar, .toast, .wrong-plaque, .eraser, .pencil, .check-surface, .side, .side-backdrop { transition: none; animation: none; filter: none; }
   .wrong-plaque.fall { top: calc(100% + 90px); opacity: 0; }
@@ -651,6 +703,7 @@ html, body { overflow-x: hidden; }
 <button type="button" class="side-item" data-go="glava-13"><span>13</span><b>Империя и соседи</b></button>
 <button type="button" class="side-item" data-go="glava-14"><span>14</span><b>Правление Екатерины</b></button>
 <button type="button" class="side-item" data-go="glava-15"><span>15</span><b>Культура XVIII века</b></button>
+<button type="button" class="side-item" data-go="itogovyj-test"><span>16</span><b>Итоговый тест</b></button>
     </div>
   </aside>
   <main class="stage" id="stage">
@@ -689,7 +742,7 @@ html, body { overflow-x: hidden; }
 <button type="button" class="toc-card" data-go="glava-12"><span class="num">12</span><strong>Дворцовые перевороты</strong><em>12. Россия в эпоху дворцовых переворотов.</em></button>
 <button type="button" class="toc-card" data-go="glava-13"><span class="num">13</span><strong>Империя и соседи</strong><em>13. Внешняя политика России во второй половине XVIII в.</em></button>
 <button type="button" class="toc-card" data-go="glava-14"><span class="num">14</span><strong>Правление Екатерины</strong><em>14. Внутренняя политика России в годы правления Екатерины II.</em></button>
-<button type="button" class="toc-card" data-go="glava-15"><span class="num">15</span><strong>Культура XVIII века</strong><em>15. Отечественная культура XVIII в.</em></button></div>
+<button type="button" class="toc-card" data-go="glava-15"><span class="num">15</span><strong>Культура XVIII века</strong><em>15. Отечественная культура XVIII в.</em></button><button type="button" class="toc-card" data-go="itogovyj-test"><span class="num">16</span><strong>Итоговый тест</strong><em>Пять вариантов по вопросам из учебника. Выбери один вариант.</em></button></div>
       <p class="page-credit">by stepa</p>
 </section>
     
@@ -1527,6 +1580,31 @@ html, body { overflow-x: hidden; }
   </div>
   <div class="pager">
     <button type="button" data-go="glava-14">Предыдущая</button>
+    <button type="button" class="primary" data-go="itogovyj-test">Следующая</button>
+  </div>
+  <p class="page-credit">by stepa</p>
+</section>
+
+
+<section class="screen chapter" id="itogovyj-test">
+  <div class="chapter-head">
+    <div>
+      <p class="kicker">Последняя глава</p>
+      <h2>Итоговый тест</h2>
+    </div>
+  </div>
+  <p class="final-lead">Выбери один из пяти вариантов. В каждом варианте вопросы из учебника, ответы перемешаны.</p>
+  <div class="variant-pick" id="variant-pick">
+    <button type="button" class="variant-btn" data-variant="1">Вариант 1</button>
+    <button type="button" class="variant-btn" data-variant="2">Вариант 2</button>
+    <button type="button" class="variant-btn" data-variant="3">Вариант 3</button>
+    <button type="button" class="variant-btn" data-variant="4">Вариант 4</button>
+    <button type="button" class="variant-btn" data-variant="5">Вариант 5</button>
+  </div>
+  <div id="final-quiz" hidden></div>
+  <div class="final-result" id="final-result" hidden></div>
+  <div class="pager">
+    <button type="button" data-go="glava-15">Предыдущая</button>
     <button type="button" class="primary" data-go="done">К финалу</button>
   </div>
   <p class="page-credit">by stepa</p>
@@ -1538,7 +1616,7 @@ html, body { overflow-x: hidden; }
       <div class="done-card">
         <p id="final-text">Итог главы даёт 50%, успешная проверка даёт 100%.</p>
         <div class="pager">
-          <button type="button" data-go="glava-15">Вернуться к последней главе</button>
+          <button type="button" data-go="itogovyj-test">Вернуться к итоговому тесту</button>
           <button type="button" class="primary" data-go="contents">К содержанию</button>
         </div>
       </div>
@@ -1553,6 +1631,7 @@ html, body { overflow-x: hidden; }
 (function () {
   var order = ["cover", "contents"];
   for (var i = 1; i <= 15; i++) order.push("glava-" + i);
+  order.push("itogovyj-test");
   order.push("done");
   var current = "cover";
   var key = "uchebnik-istoriya-progress";
@@ -1663,6 +1742,169 @@ html, body { overflow-x: hidden; }
       else ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     }
     requestAnimationFrame(tick);
+  }
+
+
+  var finalVariants = [
+    [
+      { q: "Что требует принцип историзма?", a: "0", opts: [["0", "Рассматривать явление в его времени, а не только мерками сегодняшнего дня."], ["1", "Объяснять прошлое только сегодняшними оценками."], ["2", "Изучать историю без опоры на источники."]] },
+      { q: "Что является объектом исторической науки?", a: "0", opts: [["0", "Прошлое человеческого общества во всем его многообразии."], ["1", "Конкретная сторона прошлого, которую выделяет исследователь."], ["2", "Только войны и смена правителей."]] },
+      { q: "Чем методология отличается от метода?", a: "0", opts: [["0", "Метод отвечает, как исследовать. Методология отвечает, на каких основаниях строить исследование."], ["1", "Метод и методология означают одно и то же."], ["2", "Методология только располагает события по годам."]] },
+      { q: "В каком году князь Владимир крестил Русь?", a: "0", opts: [["0", "988 год"], ["1", "882 год"], ["2", "1132 год"]] },
+      { q: "Какую дату обычно считают условным началом единого государства Русь?", a: "0", opts: [["0", "882 год"], ["1", "988 год"], ["2", "1132 год"]] },
+      { q: "Что сделала княгиня Ольга после гибели Игоря?", a: "0", opts: [["0", "Установила уроки и погосты."], ["1", "Крестила Русь."], ["2", "Присоединила Новгород к Москве."]] },
+      { q: "Что стало общей рамкой высокой культуры Древней Руси после крещения?", a: "0", opts: [["0", "Православие: книги, храм, икона и представления о власти."], ["1", "Только деревянное зодчество без письменности."], ["2", "Латинская книжность католического Запада."]] },
+      { q: "При каком князе в Киеве построили Софийский собор?", a: "0", opts: [["0", "При Ярославе Мудром."], ["1", "При князе Владимире."], ["2", "При Мстиславе Великом."]] }
+    ],
+    [
+      { q: "Когда пал Киев во время нашествия Батыя?", a: "0", opts: [["0", "В декабре 1240 года"], ["1", "В 1223 году"], ["2", "В 1480 году"]] },
+      { q: "Когда произошла первая встреча русских князей с монгольским войском?", a: "0", opts: [["0", "В 1223 году на реке Калке."], ["1", "В декабре 1240 года."], ["2", "В 1480 году на реке Угре."]] },
+      { q: "В чем выражалась зависимость русских земель от Орды?", a: "0", opts: [["0", "В дани, в ханском ярлыке на княжение и во вмешательстве Орды в русские дела."], ["1", "В полной отмене княжеской власти."], ["2", "В выходе русских земель к Балтийскому морю."]] },
+      { q: "Какие победы Александра Невского остановили угрозу с северо-запада?", a: "0", opts: [["0", "Победа на Неве в 1240 году и победа на Чудском озере в 1242 году."], ["1", "Взятие Казани и Астрахани."], ["2", "Полтавская битва и Ништадтский мир."]] },
+      { q: "В каком году Новгород был окончательно присоединен к Москве?", a: "0", opts: [["0", "1478 год"], ["1", "1380 год"], ["2", "1510 год"]] },
+      { q: "Какой год считают концом ордынской зависимости Руси?", a: "0", opts: [["0", "1480 год"], ["1", "1380 год"], ["2", "1240 год"]] },
+      { q: "Когда был принят Судебник Ивана III?", a: "0", opts: [["0", "В 1497 году."], ["1", "В 1550 году."], ["2", "В 1649 году."]] },
+      { q: "Чем стал поход Ермака для Сибири?", a: "0", opts: [["0", "Началом присоединения Сибири, а не его завершением."], ["1", "Полным и окончательным закреплением всей Сибири."], ["2", "Выходом России к Балтийскому морю."]] }
+    ],
+    [
+      { q: "В какие годы длилась опричнина?", a: "0", opts: [["0", "С 1565 по 1572 год"], ["1", "С 1547 по 1550 год"], ["2", "С 1581 по 1584 год"]] },
+      { q: "Когда была взята Казань?", a: "0", opts: [["0", "2 октября 1552 года."], ["1", "В 1480 году."], ["2", "В 1612 году."]] },
+      { q: "Дала ли Ливонская война России выход к Балтийскому морю?", a: "0", opts: [["0", "Нет. Россия не получила выхода к морю."], ["1", "Да, война сразу открыла Балтику."], ["2", "Да, после Тявзинского мира Нарва осталась за Россией."]] },
+      { q: "В каком году Иван IV венчался на царство?", a: "0", opts: [["0", "В 1547 году."], ["1", "В 1552 году."], ["2", "В 1572 году."]] },
+      { q: "Когда второе ополчение освободило Москву?", a: "0", opts: [["0", "В октябре 1612 года"], ["1", "В 1598 году"], ["2", "В 1618 году"]] },
+      { q: "Кто собрал и возглавил второе ополчение?", a: "0", opts: [["0", "Кузьма Минин и князь Дмитрий Пожарский."], ["1", "Иван IV и Алексей Адашев."], ["2", "Петр I и Александр Меншиков."]] },
+      { q: "Кого избрал Земский собор в 1613 году?", a: "0", opts: [["0", "Михаила Романова."], ["1", "Бориса Годунова."], ["2", "Федора Ивановича."]] },
+      { q: "Что закрепило Соборное уложение 1649 года?", a: "0", opts: [["0", "Крепостное право и бессрочный сыск беглых крестьян."], ["1", "Полную отмену крепостного права."], ["2", "Выход России к Балтийскому морю."]] }
+    ],
+    [
+      { q: "Что вернуло России Андрусовское перемирие 1667 года?", a: "0", opts: [["0", "Смоленск и закрепление Левобережной Украины."], ["1", "Выход к Балтийскому морю."], ["2", "Полную отмену крепостного права."]] },
+      { q: "Что решила Переяславская рада в 1654 году?", a: "0", opts: [["0", "Переход Войска Запорожского под власть русского царя."], ["1", "Присоединение Крыма к России."], ["2", "Отмену местничества."]] },
+      { q: "Когда отменили местничество?", a: "0", opts: [["0", "В 1682 году."], ["1", "В 1649 году."], ["2", "В 1721 году."]] },
+      { q: "Сколько длилась Северная война?", a: "0", opts: [["0", "С 1700 по 1721 год"], ["1", "С 1695 по 1696 год"], ["2", "С 1722 по 1723 год"]] },
+      { q: "Когда произошла Полтавская битва?", a: "0", opts: [["0", "27 июня 1709 года."], ["1", "В 1696 году."], ["2", "В 1721 году."]] },
+      { q: "Что дал России Ништадтский мир 1721 года?", a: "0", opts: [["0", "Лифляндию, Эстляндию, Ингрию, часть Карелии и Выборг."], ["1", "Крым и земли между Южным Бугом и Днестром."], ["2", "Смоленск и Левобережную Украину."]] },
+      { q: "Что сохранилось при петровских преобразованиях?", a: "0", opts: [["0", "Крепостное право, которое получило новые формы."], ["1", "Патриаршество как самостоятельная церковная власть."], ["2", "Стрелецкое войско как основа армии."]] },
+      { q: "Какой высший орган управления учредил Петр в 1711 году?", a: "0", opts: [["0", "Сенат."], ["1", "Святейший Синод."], ["2", "Уложенную комиссию."]] }
+    ],
+    [
+      { q: "Какие годы называют эпохой дворцовых переворотов?", a: "0", opts: [["0", "С 1725 по 1762 год"], ["1", "С 1682 по 1725 год"], ["2", "С 1762 по 1796 год"]] },
+      { q: "Чем заменили патриаршество в 1721 году?", a: "0", opts: [["0", "Святейшим Синодом."], ["1", "Сенатом."], ["2", "Табелью о рангах."]] },
+      { q: "Что дал дворянам Манифест 1762 года?", a: "0", opts: [["0", "Освобождение от обязательной службы."], ["1", "Отмену крепостного права."], ["2", "Право избирать царя."]] },
+      { q: "Что подтвердил Ясский мир 1791 года?", a: "0", opts: [["0", "Присоединение Крыма и закрепление за Россией земель между Южным Бугом и Днестром."], ["1", "Возвращение Крыма Османской империи."], ["2", "Выход России из Семилетней войны."]] },
+      { q: "В каком году Крым был присоединен к России?", a: "0", opts: [["0", "В 1783 году."], ["1", "В 1774 году."], ["2", "В 1791 году."]] },
+      { q: "В каком году Екатерина II провела губернскую реформу?", a: "0", opts: [["0", "1775 год"], ["1", "1762 год"], ["2", "1785 год"]] },
+      { q: "Когда произошло восстание Емельяна Пугачева?", a: "0", opts: [["0", "С 1773 по 1775 год."], ["1", "С 1767 по 1768 год."], ["2", "С 1785 по 1786 год."]] },
+      { q: "Какой стала высокая культура России в XVIII веке?", a: "0", opts: [["0", "Более светской: государство создавало школы, печать и научные учреждения."], ["1", "Только церковной, без светской школы и печати."], ["2", "Полностью одинаковой для дворянства и крепостной деревни."]] },
+      { q: "Когда был основан Московский университет?", a: "0", opts: [["0", "В 1755 году."], ["1", "В 1725 году."], ["2", "В 1786 году."]] }
+    ]
+  ];
+
+  function shuffleList(list) {
+    var copy = list.slice();
+    for (var i = copy.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function openFinalVariant(num) {
+    var questions = finalVariants[num - 1];
+    var box = document.getElementById("final-quiz");
+    var result = document.getElementById("final-result");
+    var buttons = document.querySelectorAll(".variant-btn");
+    if (!questions || !box || !result) return;
+    for (var b = 0; b < buttons.length; b++) {
+      buttons[b].classList.toggle("on", buttons[b].getAttribute("data-variant") === String(num));
+    }
+    box.hidden = false;
+    result.hidden = true;
+    result.innerHTML = "";
+    box.innerHTML = "";
+    box.setAttribute("data-variant", String(num));
+    box.setAttribute("data-answered", "0");
+    box.setAttribute("data-score", "0");
+    for (var i = 0; i < questions.length; i++) {
+      var item = questions[i];
+      var wrap = document.createElement("div");
+      wrap.className = "final-q";
+      wrap.setAttribute("data-answer", item.a);
+      var title = document.createElement("h3");
+      title.textContent = "Вопрос " + (i + 1);
+      var text = document.createElement("p");
+      text.textContent = item.q;
+      wrap.appendChild(title);
+      wrap.appendChild(text);
+      var opts = shuffleList(item.opts);
+      for (var k = 0; k < opts.length; k++) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt final-opt";
+        btn.setAttribute("data-value", opts[k][0]);
+        btn.textContent = opts[k][1];
+        wrap.appendChild(btn);
+      }
+      box.appendChild(wrap);
+    }
+    var chosen = document.querySelector('.variant-btn[data-variant="' + num + '"]');
+    if (chosen) chosen.scrollIntoView({ block: "start" });
+  }
+
+  function answerFinal(opt) {
+    var question = opt.closest(".final-q");
+    var box = document.getElementById("final-quiz");
+    if (!question || !box || question.getAttribute("data-done") === "1") return;
+    var answer = question.getAttribute("data-answer");
+    var options = question.querySelectorAll(".final-opt");
+    var right = opt.getAttribute("data-value") === answer;
+    question.setAttribute("data-done", "1");
+    for (var i = 0; i < options.length; i++) {
+      options[i].disabled = true;
+      options[i].classList.remove("good", "bad");
+      if (options[i].getAttribute("data-value") === answer) options[i].classList.add("good");
+    }
+    if (!right) {
+      opt.classList.add("bad");
+      showWrongPlaque();
+    }
+    var answered = Number(box.getAttribute("data-answered") || "0") + 1;
+    var score = Number(box.getAttribute("data-score") || "0") + (right ? 1 : 0);
+    box.setAttribute("data-answered", String(answered));
+    box.setAttribute("data-score", String(score));
+    var total = box.querySelectorAll(".final-q").length;
+    if (answered === total) showFinalResult(score, total, box.getAttribute("data-variant"));
+  }
+
+  function showFinalResult(score, total, variant) {
+    var result = document.getElementById("final-result");
+    if (!result) return;
+    var verdict = score === total
+      ? "Все ответы верные. Вариант пройден."
+      : score >= Math.ceil(total * 0.7)
+        ? "Вариант пройден. Можно повторить вопросы, где была ошибка."
+        : "Вариант пока не пройден. Повтори главы и выбери вариант снова.";
+    result.hidden = false;
+    result.innerHTML = "";
+    var scoreLine = document.createElement("p");
+    scoreLine.className = "final-score";
+    scoreLine.textContent = "Вариант " + variant + ": верно " + score + " из " + total + ".";
+    var detail = document.createElement("p");
+    detail.className = "final-detail";
+    detail.textContent = verdict;
+    var again = document.createElement("button");
+    again.type = "button";
+    again.className = "final-again";
+    again.textContent = "Выбрать другой вариант";
+    result.appendChild(scoreLine);
+    result.appendChild(detail);
+    result.appendChild(again);
+    result.scrollIntoView({ block: "nearest" });
+    if (score === total) {
+      var box = result.getBoundingClientRect();
+      burstConfetti({ x: box.left + box.width / 2, y: box.top + 24 });
+    }
   }
 
   function paint() {
@@ -1841,6 +2083,22 @@ html, body { overflow-x: hidden; }
     var take = event.target.closest(".take-test");
     if (take) {
       startTest(take.closest(".panel"));
+      return;
+    }
+    var variant = event.target.closest(".variant-btn");
+    if (variant) {
+      openFinalVariant(Number(variant.getAttribute("data-variant")));
+      return;
+    }
+    var again = event.target.closest(".final-again");
+    if (again) {
+      var pick = document.getElementById("variant-pick");
+      if (pick) pick.scrollIntoView({ block: "start" });
+      return;
+    }
+    var finalOpt = event.target.closest(".final-opt");
+    if (finalOpt) {
+      answerFinal(finalOpt);
       return;
     }
     var opt = event.target.closest(".opt");
