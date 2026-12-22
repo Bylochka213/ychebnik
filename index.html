@@ -53,12 +53,26 @@ html, body { overflow-x: hidden; }
   flex-direction: column;
   gap: 14px;
 }
-.brand { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 700; }
+.brand {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-copy { display: block; }
 .brand small { display: block; margin-top: 6px; color: #c5d5d8; font-size: 13px; font-weight: 500; }
+.owl {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+}
 .progress-wrap { background: #3d5962; border-radius: 999px; height: 10px; overflow: hidden; }
 .progress-bar { height: 100%; width: 0; background: linear-gradient(90deg, #7eb8b4, #d7c08a); transition: width .45s ease; }
 .progress-text { margin: 8px 0 0; color: #d5e2e5; font-size: 14px; }
-.side-list { display: flex; flex-direction: column; gap: 6px; overflow: auto; }
+.side-list { display: flex; flex-direction: column; gap: 8px; overflow: auto; padding: 2px 2px 8px; }
 .side-item, .toc-card, .pager button, .tab, .mark, .qa, .opt, .flip, .cover-actions button, .ghost, .study-btn {
   border: 0;
   cursor: pointer;
@@ -68,19 +82,30 @@ html, body { overflow-x: hidden; }
   gap: 10px;
   align-items: center;
   text-align: left;
-  background: transparent;
-  color: #eef4f5;
-  border-radius: 12px;
-  padding: 9px 10px;
-  transition: background .2s ease, transform .2s ease;
+  background:
+    linear-gradient(90deg, #8d5a3a 0 11px, #f3ead8 11px 14px, #f7f1e4 14px);
+  color: #2a3330;
+  border-radius: 3px 11px 11px 3px;
+  padding: 10px 12px 10px 18px;
+  min-height: 46px;
+  box-shadow: 2px 3px 0 #1b2a30, 0 7px 14px rgba(0,0,0,.16);
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
 }
-.side-item span { color: #d7c08a; min-width: 24px; font-variant-numeric: tabular-nums; }
-.side-item b { font-weight: 600; }
-.side-item.on, .side-item:hover { background: var(--side-2); }
-.side-item.half { background: #314850; }
-.side-item.done { background: #2c4a46; }
-.side-item.half b::after { content: " · 50%"; color: #d7c08a; font-weight: 500; font-size: 12px; }
-.side-item.done b::after { content: " · 100%"; color: #b7ddd0; font-weight: 500; font-size: 12px; }
+.side-item span {
+  color: #8a6230;
+  min-width: 18px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.side-item b { font-weight: 650; }
+.side-item.on, .side-item:hover {
+  transform: translateX(3px);
+  box-shadow: 3px 4px 0 #1b2a30, 0 10px 16px rgba(0,0,0,.2);
+}
+.side-item.half { filter: saturate(1.05); box-shadow: 2px 3px 0 #7a6230, 0 7px 14px rgba(0,0,0,.16); }
+.side-item.done { background: linear-gradient(90deg, #3f6d58 0 11px, #e7f3ec 11px 14px, #f4faf6 14px); }
+.side-item.half b::after { content: " · 50%"; color: #8a6230; font-weight: 600; font-size: 12px; }
+.side-item.done b::after { content: " · 100%"; color: #2f7a52; font-weight: 600; font-size: 12px; }
 .stage {
   position: relative;
   min-height: 100vh;
@@ -296,6 +321,39 @@ html, body { overflow-x: hidden; }
   z-index: 30;
 }
 .toast.show { opacity: 1; transform: none; }
+.page-credit {
+  margin: 28px 0 0;
+  color: #6b7c83;
+  font-size: 13px;
+  letter-spacing: .04em;
+}
+.cover .page-credit { color: #c5d5d8; }
+.wrong-plaque {
+  position: fixed;
+  left: 50%;
+  top: 18%;
+  z-index: 40;
+  min-width: min(320px, calc(100vw - 32px));
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: #fbeaea;
+  color: #8d2f2f;
+  border: 1px solid #efc4c4;
+  box-shadow: 0 16px 32px rgba(36, 48, 56, .18);
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.wrong-plaque.fall {
+  animation: plaqueFall 1.15s cubic-bezier(.22,.7,.28,1) forwards;
+}
+@keyframes plaqueFall {
+  0% { top: 18%; opacity: 1; transform: translateX(-50%) rotate(-2deg); }
+  72% { top: calc(100% - 78px); opacity: 1; transform: translateX(-50%) rotate(2deg); }
+  100% { top: calc(100% + 90px); opacity: 0; transform: translateX(-50%) rotate(4deg); }
+}
 #confetti {
   position: fixed;
   inset: 0;
@@ -333,7 +391,7 @@ html, body { overflow-x: hidden; }
     padding-bottom: 4px;
   }
   .side.open .side-list { display: flex; }
-  .side-item { min-height: 48px; padding: 12px; font-size: 16px; }
+  .side-item { min-height: 48px; padding: 12px 12px 12px 18px; font-size: 16px; }
   .stage { min-height: calc(100dvh - 148px); overflow: hidden; }
   .screen {
     position: absolute;
@@ -369,29 +427,47 @@ html, body { overflow-x: hidden; }
   .stats { flex-wrap: wrap; gap: 12px 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .screen, .panel.on, .flip-inner, .progress-bar, .toast { transition: none; animation: none; filter: none; }
+  .screen, .panel.on, .flip-inner, .progress-bar, .toast, .wrong-plaque { transition: none; animation: none; filter: none; }
+  .wrong-plaque.fall { top: calc(100% + 90px); opacity: 0; }
 }
 </style>
 </head>
 <body>
 <div class="app">
   <aside class="side">
-    <h1 class="brand">Зачёт по истории<small>15 глав, без интернета</small></h1>
+    <h1 class="brand">
+      <svg class="owl" viewBox="0 0 64 64" aria-hidden="true">
+        <ellipse cx="32" cy="34" rx="17" ry="18" fill="#e4cf96"/>
+        <path d="M16 18 l8 10 h-10 z" fill="#c4a46a"/>
+        <path d="M48 18 l-8 10 h10 z" fill="#c4a46a"/>
+        <circle cx="24.5" cy="26" r="7" fill="#f7f3e8"/>
+        <circle cx="39.5" cy="26" r="7" fill="#f7f3e8"/>
+        <circle cx="25.2" cy="26.4" r="3.1" fill="#243038"/>
+        <circle cx="40.2" cy="26.4" r="3.1" fill="#243038"/>
+        <circle cx="26.2" cy="25.4" r="1" fill="#fff"/>
+        <circle cx="41.2" cy="25.4" r="1" fill="#fff"/>
+        <path d="M32 30.2 l-3.4 4.4 h6.8 z" fill="#c4893a"/>
+        <rect x="20" y="42" width="24" height="15" rx="2.2" fill="#3d7a78"/>
+        <rect x="22.2" y="44" width="19.6" height="11" rx="1.2" fill="#f7faf9"/>
+        <path d="M32 44 v11" stroke="#3d7a78" stroke-width="1.5"/>
+      </svg>
+      <span class="brand-copy">Зачёт по истории<small>15 глав, без интернета</small></span>
+    </h1>
     <div>
       <div class="progress-wrap"><div class="progress-bar" id="bar"></div></div>
       <p class="progress-text" id="progress-text">Прогресс 0%</p>
     </div>
     <button type="button" class="side-toggle" id="side-toggle" aria-expanded="false" aria-controls="side-list">Список глав</button>
     <div class="side-list" id="side-list">
-      <button type="button" class="side-item" data-go="glava-1"><span>01</span><b>История как наука</b></button>
-<button type="button" class="side-item" data-go="glava-2"><span>02</span><b>Рождение Руси</b></button>
-<button type="button" class="side-item" data-go="glava-3"><span>03</span><b>Культура и вера</b></button>
-<button type="button" class="side-item" data-go="glava-4"><span>04</span><b>Орда и Запад</b></button>
-<button type="button" class="side-item" data-go="glava-5"><span>05</span><b>Единое государство</b></button>
-<button type="button" class="side-item" data-go="glava-6"><span>06</span><b>Война и границы</b></button>
-<button type="button" class="side-item" data-go="glava-7"><span>07</span><b>Царство Ивана IV</b></button>
-<button type="button" class="side-item" data-go="glava-8"><span>08</span><b>Смутное время</b></button>
-<button type="button" class="side-item" data-go="glava-9"><span>09</span><b>После Смуты</b></button>
+      <button type="button" class="side-item" data-go="glava-1"><span>1</span><b>История как наука</b></button>
+<button type="button" class="side-item" data-go="glava-2"><span>2</span><b>Рождение Руси</b></button>
+<button type="button" class="side-item" data-go="glava-3"><span>3</span><b>Культура и вера</b></button>
+<button type="button" class="side-item" data-go="glava-4"><span>4</span><b>Орда и Запад</b></button>
+<button type="button" class="side-item" data-go="glava-5"><span>5</span><b>Единое государство</b></button>
+<button type="button" class="side-item" data-go="glava-6"><span>6</span><b>Война и границы</b></button>
+<button type="button" class="side-item" data-go="glava-7"><span>7</span><b>Царство Ивана IV</b></button>
+<button type="button" class="side-item" data-go="glava-8"><span>8</span><b>Смутное время</b></button>
+<button type="button" class="side-item" data-go="glava-9"><span>9</span><b>После Смуты</b></button>
 <button type="button" class="side-item" data-go="glava-10"><span>10</span><b>Выход к морю</b></button>
 <button type="button" class="side-item" data-go="glava-11"><span>11</span><b>Реформы Петра</b></button>
 <button type="button" class="side-item" data-go="glava-12"><span>12</span><b>Дворцовые перевороты</b></button>
@@ -416,27 +492,29 @@ html, body { overflow-x: hidden; }
           <div><strong>15</strong>проверок</div>
         </div>
       </div>
-    </section>
+      <p class="page-credit">by stepa</p>
+</section>
     <section class="screen contents" id="screen-contents">
       <p class="kicker">Содержание</p>
       <h2>Выбери главу</h2>
       <p>Стрелки листают страницы, клавиши 1, 2 и 3 открывают чтение, итог и проверку. Итог даёт 50%, успешная проверка даёт 100%.</p>
-      <div class="toc" id="toc"><button type="button" class="toc-card" data-go="glava-1"><span class="num">01</span><strong>История как наука</strong><em>1. История как наука: объект, предмет, цель, задачи, методы. Периодизация в истории. Методология исторической науки.</em></button>
-<button type="button" class="toc-card" data-go="glava-2"><span class="num">02</span><strong>Рождение Руси</strong><em>2. Образование государства Русь и особенности его развития до начала XIII в.</em></button>
-<button type="button" class="toc-card" data-go="glava-3"><span class="num">03</span><strong>Культура и вера</strong><em>3. Древнерусская культура, роль православия в становлении единого государства.</em></button>
-<button type="button" class="toc-card" data-go="glava-4"><span class="num">04</span><strong>Орда и Запад</strong><em>4. Противостояние русских земель Монгольской империи / Золотой Орде и европейским захватчикам.</em></button>
-<button type="button" class="toc-card" data-go="glava-5"><span class="num">05</span><strong>Единое государство</strong><em>5. Становление единого Русского (Московского) государства в XV-начале XVI в.</em></button>
-<button type="button" class="toc-card" data-go="glava-6"><span class="num">06</span><strong>Война и границы</strong><em>6. Внешняя политика России во второй половине XVI в.</em></button>
-<button type="button" class="toc-card" data-go="glava-7"><span class="num">07</span><strong>Царство Ивана IV</strong><em>7. Внутренняя политика России в годы правления Ивана IV.</em></button>
-<button type="button" class="toc-card" data-go="glava-8"><span class="num">08</span><strong>Смутное время</strong><em>8. Россия в «Смутное время».</em></button>
-<button type="button" class="toc-card" data-go="glava-9"><span class="num">09</span><strong>После Смуты</strong><em>9. Внутренняя и внешняя политика России после «Смутного времени».</em></button>
+      <div class="toc" id="toc"><button type="button" class="toc-card" data-go="glava-1"><span class="num">1</span><strong>История как наука</strong><em>1. История как наука: объект, предмет, цель, задачи, методы. Периодизация в истории. Методология исторической науки.</em></button>
+<button type="button" class="toc-card" data-go="glava-2"><span class="num">2</span><strong>Рождение Руси</strong><em>2. Образование государства Русь и особенности его развития до начала XIII в.</em></button>
+<button type="button" class="toc-card" data-go="glava-3"><span class="num">3</span><strong>Культура и вера</strong><em>3. Древнерусская культура, роль православия в становлении единого государства.</em></button>
+<button type="button" class="toc-card" data-go="glava-4"><span class="num">4</span><strong>Орда и Запад</strong><em>4. Противостояние русских земель Монгольской империи / Золотой Орде и европейским захватчикам.</em></button>
+<button type="button" class="toc-card" data-go="glava-5"><span class="num">5</span><strong>Единое государство</strong><em>5. Становление единого Русского (Московского) государства в XV-начале XVI в.</em></button>
+<button type="button" class="toc-card" data-go="glava-6"><span class="num">6</span><strong>Война и границы</strong><em>6. Внешняя политика России во второй половине XVI в.</em></button>
+<button type="button" class="toc-card" data-go="glava-7"><span class="num">7</span><strong>Царство Ивана IV</strong><em>7. Внутренняя политика России в годы правления Ивана IV.</em></button>
+<button type="button" class="toc-card" data-go="glava-8"><span class="num">8</span><strong>Смутное время</strong><em>8. Россия в «Смутное время».</em></button>
+<button type="button" class="toc-card" data-go="glava-9"><span class="num">9</span><strong>После Смуты</strong><em>9. Внутренняя и внешняя политика России после «Смутного времени».</em></button>
 <button type="button" class="toc-card" data-go="glava-10"><span class="num">10</span><strong>Выход к морю</strong><em>10. Внешняя политика России в конце XVII - первой четверти XVIII в.</em></button>
 <button type="button" class="toc-card" data-go="glava-11"><span class="num">11</span><strong>Реформы Петра</strong><em>11. Внутренняя политика России в годы правления Петра I.</em></button>
 <button type="button" class="toc-card" data-go="glava-12"><span class="num">12</span><strong>Дворцовые перевороты</strong><em>12. Россия в эпоху дворцовых переворотов.</em></button>
 <button type="button" class="toc-card" data-go="glava-13"><span class="num">13</span><strong>Империя и соседи</strong><em>13. Внешняя политика России во второй половине XVIII в.</em></button>
 <button type="button" class="toc-card" data-go="glava-14"><span class="num">14</span><strong>Правление Екатерины</strong><em>14. Внутренняя политика России в годы правления Екатерины II.</em></button>
 <button type="button" class="toc-card" data-go="glava-15"><span class="num">15</span><strong>Культура XVIII века</strong><em>15. Отечественная культура XVIII в.</em></button></div>
-    </section>
+      <p class="page-credit">by stepa</p>
+</section>
     
 <section class="screen chapter" id="glava-1" data-index="1">
   <div class="chapter-head">
@@ -479,6 +557,7 @@ html, body { overflow-x: hidden; }
     <button type="button" data-go="contents">К содержанию</button>
     <button type="button" class="primary" data-go="glava-2">Следующая</button>
   </div>
+  <p class="page-credit">by stepa</p>
 </section>
 
 
@@ -523,6 +602,7 @@ html, body { overflow-x: hidden; }
     <button type="button" data-go="glava-1">Предыдущая</button>
     <button type="button" class="primary" data-go="glava-3">Следующая</button>
   </div>
+  <p class="page-credit">by stepa</p>
 </section>
 
 
@@ -567,6 +647,7 @@ html, body { overflow-x: hidden; }
     <button type="button" data-go="glava-2">Предыдущая</button>
     <button type="button" class="primary" data-go="glava-4">Следующая</button>
   </div>
+  <p class="page-credit">by stepa</p>
 </section>
 
 
@@ -611,6 +692,7 @@ html, body { overflow-x: hidden; }
     <button type="button" data-go="glava-3">Предыдущая</button>
     <button type="button" class="primary" data-go="glava-5">Следующая</button>
   </div>
+  <p class="page-credit">by stepa</p>
 </section>
 
 
@@ -655,6 +737,7 @@ html, body { overflow-x: hidden; }
     <button type="button" data-go="glava-4">Предыдущая</button>
     <button type="button" class="primary" data-go="glava-6">Следующая</button>
   </div>
+  <p class="page-credit">by stepa</p>
 </section>
 
 
@@ -699,6 +782,7 @@ html, body { overflow-x: hidden; }
     <button type="button" data-go="glava-5">Предыдущая</button>
     <button type="button" class="primary" data-go="glava-7">Следующая</button>
   </div>
+  <p class="page-credit">by stepa</p>
 </section>
 
 
@@ -743,6 +827,7 @@ html, body { overflow-x: hidden; }
     <button type="button" data-go="glava-6">Предыдущая</button>
     <button type="button" class="primary" data-go="glava-8">Следующая</button>
   </div>
+  <p class="page-credit">by stepa</p>
 </section>
 
 
@@ -787,6 +872,7 @@ html, body { overflow-x: hidden; }
     <button type="button" data-go="glava-7">Предыдущая</button>
     <button type="button" class="primary" data-go="glava-9">Следующая</button>
   </div>
+  <p class="page-credit">by stepa</p>
 </section>
 
 
@@ -831,6 +917,7 @@ html, body { overflow-x: hidden; }
     <button type="button" data-go="glava-8">Предыдущая</button>
     <button type="button" class="primary" data-go="glava-10">Следующая</button>
   </div>
+  <p class="page-credit">by stepa</p>
 </section>
 
 
@@ -875,6 +962,7 @@ html, body { overflow-x: hidden; }
     <button type="button" data-go="glava-9">Предыдущая</button>
     <button type="button" class="primary" data-go="glava-11">Следующая</button>
   </div>
+  <p class="page-credit">by stepa</p>
 </section>
 
 
@@ -919,6 +1007,7 @@ html, body { overflow-x: hidden; }
     <button type="button" data-go="glava-10">Предыдущая</button>
     <button type="button" class="primary" data-go="glava-12">Следующая</button>
   </div>
+  <p class="page-credit">by stepa</p>
 </section>
 
 
@@ -963,6 +1052,7 @@ html, body { overflow-x: hidden; }
     <button type="button" data-go="glava-11">Предыдущая</button>
     <button type="button" class="primary" data-go="glava-13">Следующая</button>
   </div>
+  <p class="page-credit">by stepa</p>
 </section>
 
 
@@ -1007,6 +1097,7 @@ html, body { overflow-x: hidden; }
     <button type="button" data-go="glava-12">Предыдущая</button>
     <button type="button" class="primary" data-go="glava-14">Следующая</button>
   </div>
+  <p class="page-credit">by stepa</p>
 </section>
 
 
@@ -1051,6 +1142,7 @@ html, body { overflow-x: hidden; }
     <button type="button" data-go="glava-13">Предыдущая</button>
     <button type="button" class="primary" data-go="glava-15">Следующая</button>
   </div>
+  <p class="page-credit">by stepa</p>
 </section>
 
 
@@ -1095,6 +1187,7 @@ html, body { overflow-x: hidden; }
     <button type="button" data-go="glava-14">Предыдущая</button>
     <button type="button" class="primary" data-go="done">К финалу</button>
   </div>
+  <p class="page-credit">by stepa</p>
 </section>
 
     <section class="screen finish" id="screen-done">
@@ -1107,10 +1200,12 @@ html, body { overflow-x: hidden; }
           <button type="button" class="primary" data-go="contents">К содержанию</button>
         </div>
       </div>
-    </section>
+      <p class="page-credit">by stepa</p>
+</section>
   </main>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="wrong-plaque" id="wrong-plaque" hidden>Неверный ответ</div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 <script>
 (function () {
@@ -1147,6 +1242,23 @@ html, body { overflow-x: hidden; }
     save();
     paint();
     return true;
+  }
+
+
+  var wrongPlaqueShown = false;
+  function showWrongPlaque() {
+    if (wrongPlaqueShown) return;
+    var plaque = document.getElementById("wrong-plaque");
+    if (!plaque) return;
+    wrongPlaqueShown = true;
+    plaque.hidden = false;
+    plaque.classList.remove("fall");
+    void plaque.offsetWidth;
+    plaque.classList.add("fall");
+    window.setTimeout(function () {
+      plaque.hidden = true;
+      plaque.classList.remove("fall");
+    }, 1200);
   }
 
   function showToast(text) {
@@ -1356,6 +1468,7 @@ html, body { overflow-x: hidden; }
         options[Number(correct)].classList.add("good");
         result.className = "result bad";
         result.textContent = "Неверно. Правильный ответ подсвечен.";
+        showWrongPlaque();
       }
       result.hidden = false;
       return;
