@@ -233,7 +233,6 @@ html, body { overflow-x: hidden; }
 .panel h3 { color: #234047; margin: 22px 0 8px; font-size: 22px; }
 .check-block {
   position: relative;
-  overflow: hidden;
 }
 .check-head {
   display: flex;
@@ -244,43 +243,20 @@ html, body { overflow-x: hidden; }
 .check-title {
   margin: 0;
 }
-.eraser, .pencil {
-  position: absolute;
-  top: 0;
-  left: 0;
+.check-surface, .test-surface {
+  transition: opacity .32s ease, transform .32s cubic-bezier(.22,.8,.28,1);
+}
+.check-block.leaving .check-surface {
   opacity: 0;
+  transform: translate3d(0, -8px, 0);
   pointer-events: none;
-  z-index: 2;
 }
-.eraser {
-  width: 52px;
-  height: 28px;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #f7c7c2 0 55%, #e7a39c 55%);
-  box-shadow: inset 0 0 0 1px #d98982, 0 3px 6px rgba(36, 48, 56, .18);
+.check-block.entering .test-surface {
+  animation: testIn .4s cubic-bezier(.22,.8,.28,1) both;
 }
-.pencil {
-  width: 16px;
-  height: 46px;
-  border-radius: 3px 3px 1px 1px;
-  background:
-    linear-gradient(#f3d27a 0 18%, #e2b85a 18% 78%, #c4a46a 78% 88%, #243038 88%);
-  transform: rotate(28deg);
-  box-shadow: 0 3px 6px rgba(36, 48, 56, .18);
-}
-.check-block.erasing .eraser {
-  opacity: 1;
-  animation: eraserSweep 1.8s linear forwards;
-}
-.check-block.erasing .check-surface {
-  animation: eraseBlock 1.8s linear forwards;
-}
-.check-block.writing .pencil {
-  opacity: 1;
-  animation: pencilSweep 1.7s linear forwards;
-}
-.check-block.writing .test-surface {
-  animation: writeBlock 1.7s linear forwards;
+@keyframes testIn {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: none; }
 }
 .check-surface[hidden], .test-surface[hidden] { display: none; }
 [data-panel="check"],
@@ -294,38 +270,6 @@ html, body { overflow-x: hidden; }
 [data-panel="check"] .q small,
 [data-panel="check"] .quiz {
   color: #000;
-}
-@keyframes eraserSweep {
-  0% { left: 0; top: 4%; transform: rotate(-10deg); }
-  24% { left: calc(100% - 56px); top: 4%; transform: rotate(8deg); }
-  25% { left: calc(100% - 56px); top: 36%; transform: rotate(8deg); }
-  49% { left: 0; top: 36%; transform: rotate(-8deg); }
-  50% { left: 0; top: 68%; transform: rotate(-8deg); }
-  74% { left: calc(100% - 56px); top: 68%; transform: rotate(8deg); }
-  100% { left: calc(100% - 56px); top: calc(100% - 32px); transform: rotate(-4deg); }
-}
-@keyframes eraseBlock {
-  0% { clip-path: inset(0 0 0 0); }
-  24% { clip-path: inset(28% 0 0 0); }
-  49% { clip-path: inset(56% 0 0 0); }
-  74% { clip-path: inset(82% 0 0 0); }
-  100% { clip-path: inset(100% 0 0 0); }
-}
-@keyframes pencilSweep {
-  0% { left: 0; top: 2%; }
-  24% { left: calc(100% - 22px); top: 2%; }
-  25% { left: calc(100% - 22px); top: 34%; }
-  49% { left: 0; top: 34%; }
-  50% { left: 0; top: 66%; }
-  74% { left: calc(100% - 22px); top: 66%; }
-  100% { left: calc(100% - 22px); top: calc(100% - 48px); }
-}
-@keyframes writeBlock {
-  0% { clip-path: inset(0 0 100% 0); }
-  24% { clip-path: inset(0 0 72% 0); }
-  49% { clip-path: inset(0 0 44% 0); }
-  74% { clip-path: inset(0 0 18% 0); }
-  100% { clip-path: inset(0 0 0 0); }
 }
 .take-test {
   display: block;
@@ -758,10 +702,9 @@ html, body { overflow-x: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .screen, .panel.on, .flip-inner, .hole, .drop, .face-typed, .type-live, .progress-bar, .toast, .wrong-plaque, .eraser, .pencil, .check-surface, .side, .side-backdrop { transition: none; animation: none; filter: none; }
-  .flip.sucking .flip-inner, .flip.sucking .hole, .flip.sucking .drop, .face.typing .face-typed::after, .typing-line .type-live::after, .quiz.typing .type-live::after, .final-q.typing .type-live::after { animation: none; }
+  .screen, .panel.on, .flip-inner, .hole, .drop, .face-typed, .type-live, .progress-bar, .toast, .wrong-plaque, .check-surface, .test-surface, .side, .side-backdrop { transition: none; animation: none; filter: none; }
+  .flip.sucking .flip-inner, .flip.sucking .hole, .flip.sucking .drop, .face.typing .face-typed::after, .typing-line .type-live::after, .quiz.typing .type-live::after, .final-q.typing .type-live::after, .check-block.entering .test-surface { animation: none; }
   .wrong-plaque.fall { top: calc(100% + 90px); opacity: 0; }
-  .check-block.erasing .check-surface, .check-block.writing .test-surface { clip-path: none; }
 }
 </style>
 </head>
@@ -898,8 +841,6 @@ html, body { overflow-x: hidden; }
       <p class="result" hidden></p>
     </div>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -954,8 +895,6 @@ html, body { overflow-x: hidden; }
       <p class="result" hidden></p>
     </div>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -1010,8 +949,6 @@ html, body { overflow-x: hidden; }
       <p class="result" hidden></p>
     </div>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -1066,8 +1003,6 @@ html, body { overflow-x: hidden; }
       <p class="result" hidden></p>
     </div>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -1122,8 +1057,6 @@ html, body { overflow-x: hidden; }
       <p class="result" hidden></p>
     </div>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -1178,8 +1111,6 @@ html, body { overflow-x: hidden; }
       <p class="result" hidden></p>
     </div>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -1234,8 +1165,6 @@ html, body { overflow-x: hidden; }
       <p class="result" hidden></p>
     </div>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -1290,8 +1219,6 @@ html, body { overflow-x: hidden; }
       <p class="result" hidden></p>
     </div>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -1346,8 +1273,6 @@ html, body { overflow-x: hidden; }
       <p class="result" hidden></p>
     </div>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -1402,8 +1327,6 @@ html, body { overflow-x: hidden; }
       <p class="result" hidden></p>
     </div>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -1458,8 +1381,6 @@ html, body { overflow-x: hidden; }
       <p class="result" hidden></p>
     </div>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -1514,8 +1435,6 @@ html, body { overflow-x: hidden; }
       <p class="result" hidden></p>
     </div>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -1570,8 +1489,6 @@ html, body { overflow-x: hidden; }
       <p class="result" hidden></p>
     </div>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -1626,8 +1543,6 @@ html, body { overflow-x: hidden; }
       <p class="result" hidden></p>
     </div>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -1682,8 +1597,6 @@ html, body { overflow-x: hidden; }
       <p class="result" hidden></p>
     </div>
     </div>
-    <span class="eraser" aria-hidden="true"></span>
-    <span class="pencil" aria-hidden="true"></span>
     </div>
   </div>
   <div class="pager">
@@ -2557,17 +2470,15 @@ html, body { overflow-x: hidden; }
     if (!block) return;
     panel.setAttribute("data-testing", "1");
     if (button) button.hidden = true;
-    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
+    var quiz = panel.querySelector(".quiz");
+    if (prefersReduce()) {
       showTestBlock(panel);
-      typeQuiz(panel.querySelector(".quiz"));
+      typeQuiz(quiz);
       return;
     }
-    block.classList.remove("writing");
-    block.classList.add("erasing");
+    block.classList.add("leaving");
     window.setTimeout(function () {
-      var quiz = panel.querySelector(".quiz");
-      block.classList.remove("erasing");
+      block.classList.remove("leaving");
       showTestBlock(panel);
       prepareQuizTyping(quiz);
       if (quiz) {
@@ -2580,12 +2491,12 @@ html, body { overflow-x: hidden; }
           if (oLive) oLive.textContent = "";
         }
       }
-      block.classList.add("writing");
+      block.classList.add("entering");
       window.setTimeout(function () {
-        block.classList.remove("writing");
+        block.classList.remove("entering");
         typeQuiz(quiz);
-      }, 1720);
-    }, 1820);
+      }, 400);
+    }, 320);
   }
 
   function maybeUnlockTest(chapter) {
