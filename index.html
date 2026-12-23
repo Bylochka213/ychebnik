@@ -438,6 +438,7 @@ html, body { overflow-x: hidden; }
   100% { transform: translate3d(0, 0, 0) scaleX(1) scaleY(1); }
 }
 .face {
+  position: relative;
   grid-area: 1 / 1;
   border-radius: 16px;
   padding: 18px 18px 20px;
@@ -448,6 +449,29 @@ html, body { overflow-x: hidden; }
   font-size: 21px;
   line-height: 1.45;
   font-weight: 600;
+}
+.face-ghost { visibility: hidden; }
+.face-typed {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 50%;
+  transform: translate3d(0, -50%, 0);
+  text-align: left;
+}
+.face.typing .face-typed::after {
+  content: "";
+  display: inline-block;
+  width: 0.08em;
+  height: 0.92em;
+  margin-left: 0.08em;
+  background: currentColor;
+  vertical-align: -0.08em;
+  animation: typeCaret .72s steps(1, end) infinite;
+}
+@keyframes typeCaret {
+  0%, 49% { opacity: .85; }
+  50%, 100% { opacity: 0; }
 }
 .front { background: #2f4d56; color: #f4f8f8; }
 .back { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); visibility: hidden; }
@@ -472,6 +496,26 @@ html, body { overflow-x: hidden; }
 .qa:hover, .opt:hover { transform: translateY(-1px); border-color: #b7cdd0; }
 .qa .a { display: block; margin-top: 8px; }
 .qa .a[hidden] { display: none; }
+.type-slot { position: relative; display: block; }
+.quiz .opt .type-slot { display: block; }
+.type-ghost { visibility: hidden; }
+.type-live {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+}
+.typing-line .type-live::after,
+.quiz.typing .type-live::after {
+  content: "";
+  display: inline-block;
+  width: 0.08em;
+  height: 0.9em;
+  margin-left: 0.08em;
+  background: currentColor;
+  vertical-align: -0.08em;
+  animation: typeCaret .72s steps(1, end) infinite;
+}
 .opt.good { background: var(--ok-bg); border-color: #b7dcc6; }
 .opt.bad { background: var(--bad-bg); border-color: #efc4c4; }
 .result { font-weight: 700; }
@@ -724,8 +768,8 @@ html, body { overflow-x: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .screen, .panel.on, .flip-inner, .drop, .splash, .wet, .progress-bar, .toast, .wrong-plaque, .eraser, .pencil, .check-surface, .side, .side-backdrop { transition: none; animation: none; filter: none; }
-  .flip.wetting .flip-inner, .flip.wetting .drop, .flip.wetting .splash, .flip.wetting .wet { animation: none; }
+  .screen, .panel.on, .flip-inner, .drop, .splash, .wet, .face-typed, .type-live, .progress-bar, .toast, .wrong-plaque, .eraser, .pencil, .check-surface, .side, .side-backdrop { transition: none; animation: none; filter: none; }
+  .flip.wetting .flip-inner, .flip.wetting .drop, .flip.wetting .splash, .flip.wetting .wet, .face.typing .face-typed::after, .typing-line .type-live::after, .quiz.typing .type-live::after { animation: none; }
   .wrong-plaque.fall { top: calc(100% + 90px); opacity: 0; }
   .check-block.erasing .check-surface, .check-block.writing .test-surface { clip-path: none; }
 }
@@ -2126,6 +2170,199 @@ html, body { overflow-x: hidden; }
     }
   }
 
+  function prepareCardFaces() {
+    var faces = document.querySelectorAll(".flip .face");
+    for (var i = 0; i < faces.length; i++) {
+      var face = faces[i];
+      if (face.getAttribute("data-ready") === "1") continue;
+      var full = face.textContent;
+      face.setAttribute("data-full", full);
+      face.setAttribute("data-ready", "1");
+      face.textContent = "";
+      var ghost = document.createElement("span");
+      ghost.className = "face-ghost";
+      ghost.setAttribute("aria-hidden", "true");
+      ghost.textContent = full;
+      var typed = document.createElement("span");
+      typed.className = "face-typed";
+      typed.textContent = full;
+      face.appendChild(ghost);
+      face.appendChild(typed);
+    }
+  }
+
+  function shownFace(flip) {
+    return flip.querySelector(flip.classList.contains("on") ? ".back" : ".front");
+  }
+
+  function showFaceText(face, instant, done) {
+    if (!face) {
+      if (done) done();
+      return;
+    }
+    var typed = face.querySelector(".face-typed");
+    var full = face.getAttribute("data-full") || "";
+    if (face._typeRaf) cancelAnimationFrame(face._typeRaf);
+    face._typeRaf = 0;
+    if (!typed || instant) {
+      if (typed) typed.textContent = full;
+      face.classList.remove("typing");
+      if (done) done();
+      return;
+    }
+    face.classList.add("typing");
+    typed.textContent = "";
+    var start = 0;
+    var duration = Math.min(740, Math.max(460, full.length * 8));
+    function tick(now) {
+      if (!start) start = now;
+      var p = Math.min(1, (now - start) / duration);
+      typed.textContent = full.slice(0, Math.floor(full.length * p));
+      if (p < 1) {
+        face._typeRaf = requestAnimationFrame(tick);
+        return;
+      }
+      typed.textContent = full;
+      face.classList.remove("typing");
+      face._typeRaf = 0;
+      if (done) done();
+    }
+    face._typeRaf = requestAnimationFrame(tick);
+  }
+
+  function prefersReduce() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function wrapTypeText(host, skipSelector) {
+    if (!host || host.getAttribute("data-type-ready") === "1") return;
+    var skip = skipSelector ? host.querySelector(skipSelector) : null;
+    var full = "";
+    var nodes = Array.prototype.slice.call(host.childNodes);
+    for (var i = 0; i < nodes.length; i++) {
+      if (skip && nodes[i] === skip) continue;
+      full += nodes[i].textContent;
+      host.removeChild(nodes[i]);
+    }
+    full = full.replace(/^\s+/, "");
+    host.setAttribute("data-full", full);
+    host.setAttribute("data-type-ready", "1");
+    var slot = document.createElement("span");
+    slot.className = "type-slot";
+    var ghost = document.createElement("span");
+    ghost.className = "type-ghost";
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.textContent = full;
+    var live = document.createElement("span");
+    live.className = "type-live";
+    live.textContent = full;
+    slot.appendChild(ghost);
+    slot.appendChild(live);
+    host.appendChild(slot);
+  }
+
+  function typeHost(host, instant, done) {
+    if (!host) {
+      if (done) done();
+      return;
+    }
+    var live = host.querySelector(".type-live");
+    var full = host.getAttribute("data-full") || "";
+    if (host._typeRaf) cancelAnimationFrame(host._typeRaf);
+    host._typeRaf = 0;
+    if (!live || instant) {
+      if (live) live.textContent = full;
+      host.classList.remove("typing-line");
+      if (done) done();
+      return;
+    }
+    host.classList.add("typing-line");
+    live.textContent = "";
+    var start = 0;
+    var duration = Math.min(680, Math.max(380, full.length * 8));
+    function tick(now) {
+      if (!start) start = now;
+      var p = Math.min(1, (now - start) / duration);
+      live.textContent = full.slice(0, Math.floor(full.length * p));
+      if (p < 1) {
+        host._typeRaf = requestAnimationFrame(tick);
+        return;
+      }
+      live.textContent = full;
+      host.classList.remove("typing-line");
+      host._typeRaf = 0;
+      if (done) done();
+    }
+    host._typeRaf = requestAnimationFrame(tick);
+  }
+
+  function prepareCheckQuestions() {
+    var questions = document.querySelectorAll(".qa");
+    for (var i = 0; i < questions.length; i++) {
+      wrapTypeText(questions[i].querySelector(".q"), "small");
+      wrapTypeText(questions[i].querySelector(".a"), "strong");
+    }
+  }
+
+  function restoreCheckQuestion(qa) {
+    var q = qa.querySelector(".q");
+    var a = qa.querySelector(".a");
+    typeHost(q, true);
+    typeHost(a, true);
+    qa.classList.remove("typing");
+  }
+
+  function typeCheckQuestion(qa) {
+    var reduce = prefersReduce();
+    var q = qa.querySelector(".q");
+    var a = qa.querySelector(".a");
+    var answerLive = a ? a.querySelector(".type-live") : null;
+    qa.classList.add("typing");
+    if (answerLive && !reduce) answerLive.textContent = "";
+    typeHost(q, reduce, function () {
+      typeHost(a, reduce, function () {
+        qa.classList.remove("typing");
+      });
+    });
+  }
+
+  function prepareQuizTyping(quiz) {
+    if (!quiz) return;
+    wrapTypeText(quiz.querySelector("p"));
+    var opts = quiz.querySelectorAll(".opt");
+    for (var i = 0; i < opts.length; i++) wrapTypeText(opts[i]);
+  }
+
+  function typeQuiz(quiz) {
+    if (!quiz) return;
+    prepareQuizTyping(quiz);
+    var reduce = prefersReduce();
+    var question = quiz.querySelector("p");
+    var opts = quiz.querySelectorAll(".opt");
+    quiz.classList.add("typing");
+    if (!reduce) {
+      var qLive = question ? question.querySelector(".type-live") : null;
+      if (qLive) qLive.textContent = "";
+      for (var c = 0; c < opts.length; c++) {
+        var oLive = opts[c].querySelector(".type-live");
+        if (oLive) oLive.textContent = "";
+      }
+    }
+    typeHost(question, reduce, function () {
+      var left = opts.length;
+      if (!left) {
+        quiz.classList.remove("typing");
+        return;
+      }
+      for (var i = 0; i < opts.length; i++) {
+        typeHost(opts[i], reduce, function () {
+          left--;
+          if (!left) quiz.classList.remove("typing");
+        });
+      }
+    });
+  }
+
   function playCardFlip(flip) {
     if (!flip || flip.classList.contains("busy")) return;
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2133,6 +2370,7 @@ html, body { overflow-x: hidden; }
     if (reduce) {
       flip.classList.toggle("on", nextOn);
       flip.setAttribute("aria-pressed", nextOn ? "true" : "false");
+      showFaceText(shownFace(flip), true);
       markItogIfAllOpen(flip);
       return;
     }
@@ -2140,12 +2378,16 @@ html, body { overflow-x: hidden; }
     window.clearTimeout(flip._flipMid);
     window.clearTimeout(flip._flipEnd);
     flip._flipMid = window.setTimeout(function () {
+      var face = flip.querySelector(nextOn ? ".back" : ".front");
+      showFaceText(face, false, function () {
+        flip.classList.remove("busy");
+      });
       flip.classList.toggle("on", nextOn);
       flip.setAttribute("aria-pressed", nextOn ? "true" : "false");
       markItogIfAllOpen(flip);
     }, 490);
     flip._flipEnd = window.setTimeout(function () {
-      flip.classList.remove("busy", "wetting");
+      flip.classList.remove("wetting");
     }, 820);
   }
 
@@ -2176,7 +2418,12 @@ html, body { overflow-x: hidden; }
       var open = answer.hidden;
       answer.hidden = !open;
       qa.setAttribute("aria-expanded", open ? "true" : "false");
-      if (open) qa.setAttribute("data-opened", "1");
+      if (open) {
+        qa.setAttribute("data-opened", "1");
+        typeCheckQuestion(qa);
+      } else {
+        restoreCheckQuestion(qa);
+      }
       maybeUnlockTest(qa.closest(".chapter"));
       return;
     }
@@ -2292,15 +2539,31 @@ html, body { overflow-x: hidden; }
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) {
       showTestBlock(panel);
+      typeQuiz(panel.querySelector(".quiz"));
       return;
     }
     block.classList.remove("writing");
     block.classList.add("erasing");
     window.setTimeout(function () {
+      var quiz = panel.querySelector(".quiz");
       block.classList.remove("erasing");
       showTestBlock(panel);
+      prepareQuizTyping(quiz);
+      if (quiz) {
+        var question = quiz.querySelector("p");
+        var opts = quiz.querySelectorAll(".opt");
+        var qLive = question ? question.querySelector(".type-live") : null;
+        if (qLive) qLive.textContent = "";
+        for (var i = 0; i < opts.length; i++) {
+          var oLive = opts[i].querySelector(".type-live");
+          if (oLive) oLive.textContent = "";
+        }
+      }
       block.classList.add("writing");
-      window.setTimeout(function () { block.classList.remove("writing"); }, 1720);
+      window.setTimeout(function () {
+        block.classList.remove("writing");
+        typeQuiz(quiz);
+      }, 1720);
     }, 1820);
   }
 
@@ -2317,6 +2580,8 @@ html, body { overflow-x: hidden; }
     if (button) button.hidden = false;
   }
 
+  prepareCardFaces();
+  prepareCheckQuestions();
   shuffleQuizzes();
   paint();
 })();
