@@ -507,6 +507,84 @@ html, body { overflow-x: hidden; }
   letter-spacing: .04em;
 }
 .cover .page-credit { color: #c5d5d8; }
+.practice { overflow: hidden; }
+.practice-wrap {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 12px;
+}
+.practice-wrap h2 { margin: 0; }
+.practice-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.practice-card {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  text-align: left;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 22px 22px 24px;
+  box-shadow: var(--shadow);
+  touch-action: none;
+  user-select: none;
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+.practice-card.dragging { transition: none; }
+.practice-card.settling {
+  transition: transform .34s cubic-bezier(.22,.8,.28,1), opacity .34s ease;
+}
+.practice-kicker {
+  margin: 0;
+  color: #8a6230;
+  font-size: 14px;
+  font-weight: 700;
+}
+.practice-q {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+.practice-a {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: #234047;
+}
+.practice-a[hidden] { display: none; }
+.practice-a strong { display: block; margin-bottom: 6px; color: #8a6230; font-size: 15px; }
+.practice-hint { margin: 0; color: var(--muted); font-size: 15px; }
+.practice-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+.practice-arrow {
+  flex: 1 1 0;
+  min-height: 56px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 28px;
+  font-weight: 700;
+}
+.practice-arrow:disabled { opacity: .4; cursor: default; }
+.practice .page-credit { display: none; }
 .wrong-plaque {
   position: fixed;
   left: 50%;
@@ -657,6 +735,13 @@ html, body { overflow-x: hidden; }
   .flip, .flip-inner { min-height: 176px; }
   .qa, .opt { font-size: 18px; padding: 14px; }
   .take-test { min-height: 64px; font-size: 22px; }
+  .practice { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .practice-wrap { gap: 10px; }
+  .practice-wrap h2 { font-size: 24px; }
+  .practice-card { padding: 16px 16px 18px; gap: 12px; border-radius: 18px; }
+  .practice-q { font-size: 22px; }
+  .practice-a { font-size: 19px; }
+  .practice-arrow { min-height: 52px; font-size: 26px; }
   .toast { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
   .stats { flex-wrap: wrap; gap: 12px 18px; }
 }
@@ -713,8 +798,8 @@ html, body { overflow-x: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .screen, .panel.on, .flip-inner, .drop, .splash, .wet, .face-typed, .type-live, .progress-bar, .toast, .wrong-plaque, .check-surface, .test-surface, .side, .side-backdrop { transition: none; animation: none; filter: none; }
-  .flip.wetting .flip-inner, .flip.wetting .drop, .flip.wetting .splash, .flip.wetting .wet, .face.typing .face-typed::after, .typing-line .type-live::after, .quiz.typing .type-live::after, .final-q.typing .type-live::after, .check-block.entering .test-surface { animation: none; }
+  .screen, .panel.on, .flip-inner, .drop, .splash, .wet, .face-typed, .type-live, .progress-bar, .toast, .wrong-plaque, .check-surface, .test-surface, .side, .side-backdrop, .practice-card { transition: none; animation: none; filter: none; }
+  .flip.wetting .flip-inner, .flip.wetting .drop, .flip.wetting .splash, .flip.wetting .wet, .face.typing .face-typed::after, .typing-line .type-live::after, .quiz.typing .type-live::after, .final-q.typing .type-live::after, .check-block.entering .test-surface, .practice-card.typing-line .type-live::after { animation: none; }
   .wrong-plaque.fall { top: calc(100% + 90px); opacity: 0; }
 }
 </style>
@@ -766,6 +851,7 @@ html, body { overflow-x: hidden; }
 <button type="button" class="side-item" data-go="glava-14"><span>14</span><b>Правление Екатерины</b></button>
 <button type="button" class="side-item" data-go="glava-15"><span>15</span><b>Культура XVIII века</b></button>
 <button type="button" class="side-item" data-go="itogovyj-test"><span>16</span><b>Итоговый тест</b></button>
+<button type="button" class="side-item" data-go="kartochki"><span>К</span><b>Карточки</b></button>
     </div>
   </aside>
   <main class="stage" id="stage">
@@ -1642,6 +1728,23 @@ html, body { overflow-x: hidden; }
   <p class="page-credit">by stepa</p>
 </section>
 
+    <section class="screen practice" id="kartochki">
+      <div class="practice-wrap">
+        <h2>Карточки</h2>
+        <div class="practice-stage" id="practice-stage">
+          <button type="button" class="practice-card" id="practice-card">
+            <p class="practice-kicker" id="practice-kicker">Вопрос</p>
+            <p class="practice-q" id="practice-q"></p>
+            <p class="practice-a" id="practice-a" hidden><strong>Ответ.</strong><span id="practice-a-text"></span></p>
+            <p class="practice-hint" id="practice-hint">Нажми, чтобы открыть ответ. Смахни вправо или нажми стрелку.</p>
+          </button>
+        </div>
+        <div class="practice-nav">
+          <button type="button" class="practice-arrow" id="practice-prev" aria-label="Предыдущая карточка">←</button>
+          <button type="button" class="practice-arrow" id="practice-next" aria-label="Следующая карточка">→</button>
+        </div>
+      </div>
+    </section>
     <section class="screen finish" id="screen-done">
       <p class="kicker">Конец учебника</p>
       <h2>Можно идти на зачёт</h2>
@@ -1664,6 +1767,7 @@ html, body { overflow-x: hidden; }
   var order = ["cover", "contents"];
   for (var i = 1; i <= 15; i++) order.push("glava-" + i);
   order.push("itogovyj-test");
+  order.push("kartochki");
   order.push("done");
   var current = "cover";
   var key = "uchebnik-istoriya-progress";
@@ -2036,6 +2140,7 @@ html, body { overflow-x: hidden; }
     to.classList.add("active");
     to.scrollTop = 0;
     current = name;
+    if (name === "kartochki") startPractice();
     var buttons = document.querySelectorAll(".side-item");
     for (var i = 0; i < buttons.length; i++) {
       buttons[i].classList.toggle("on", buttons[i].getAttribute("data-go") === name);
@@ -2428,6 +2533,11 @@ html, body { overflow-x: hidden; }
 
   document.addEventListener("keydown", function (event) {
     if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      if (current === "kartochki") {
+        if (event.key === "ArrowRight") movePractice(1);
+        if (event.key === "ArrowLeft") movePractice(-1);
+        return;
+      }
       var index = order.indexOf(current);
       if (event.key === "ArrowRight" && index < order.length - 1) go(order[index + 1], "forward");
       if (event.key === "ArrowLeft" && index > 0) go(order[index - 1], "back");
@@ -2523,6 +2633,198 @@ html, body { overflow-x: hidden; }
     if (button) button.hidden = false;
   }
 
+  var practiceDeck = [];
+  var practiceHistory = [];
+  var practiceIndex = -1;
+  var practiceBusy = false;
+  var practiceDrag = null;
+
+  function collectPracticeDeck() {
+    practiceDeck = [];
+    var questions = document.querySelectorAll(".chapter .qa");
+    for (var i = 0; i < questions.length; i++) {
+      var q = questions[i].querySelector(".q");
+      var a = questions[i].querySelector(".a");
+      if (!q || !a) continue;
+      practiceDeck.push({
+        q: q.textContent.replace(/^Вопрос\s*\d+\s*/, "").replace(/^\s+/, ""),
+        a: a.textContent.replace(/^Ответ\.\s*/, "").replace(/^\s+/, "")
+      });
+    }
+  }
+
+  function randomPracticeItem() {
+    if (!practiceDeck.length) return { q: "", a: "" };
+    return practiceDeck[Math.floor(Math.random() * practiceDeck.length)];
+  }
+
+  function setPracticeCard(item, checked) {
+    var question = document.getElementById("practice-q");
+    var answer = document.getElementById("practice-a");
+    var answerText = document.getElementById("practice-a-text");
+    var hint = document.getElementById("practice-hint");
+    var prev = document.getElementById("practice-prev");
+    if (!question || !answer || !answerText) return;
+    question.textContent = item.q;
+    answerText.removeAttribute("data-type-ready");
+    answerText.textContent = item.a;
+    wrapTypeText(answerText);
+    typeHost(answerText, true);
+    answer.hidden = !checked;
+    if (hint) hint.hidden = !!checked;
+    if (checked) typeHost(answerText, true);
+    if (prev) prev.disabled = practiceIndex <= 0;
+  }
+
+  function showPracticeAt(index, checked) {
+    practiceIndex = index;
+    setPracticeCard(practiceHistory[practiceIndex], checked);
+  }
+
+  function startPractice() {
+    if (!practiceDeck.length) collectPracticeDeck();
+    if (practiceIndex < 0) {
+      practiceHistory = [randomPracticeItem()];
+      showPracticeAt(0, false);
+    }
+  }
+
+  function revealPracticeAnswer() {
+    if (practiceBusy || practiceIndex < 0) return;
+    var answer = document.getElementById("practice-a");
+    var answerText = document.getElementById("practice-a-text");
+    var hint = document.getElementById("practice-hint");
+    if (!answer || !answerText || !answer.hidden) return;
+    answer.hidden = false;
+    if (hint) hint.hidden = true;
+    typeHost(answerText, prefersReduce());
+  }
+
+  function placePracticeCard(x, opacity) {
+    var card = document.getElementById("practice-card");
+    if (!card) return;
+    card.style.transform = "translate3d(" + x + "px, 0, 0)";
+    card.style.opacity = String(opacity);
+  }
+
+  function settlePracticeCard() {
+    var card = document.getElementById("practice-card");
+    if (!card) return;
+    card.classList.remove("dragging");
+    card.classList.add("settling");
+    placePracticeCard(0, 1);
+  }
+
+  function finishPracticeMove(nextIndex, fromX) {
+    var card = document.getElementById("practice-card");
+    showPracticeAt(nextIndex, false);
+    if (!card || prefersReduce()) {
+      practiceBusy = false;
+      if (card) {
+        card.classList.remove("settling", "dragging");
+        placePracticeCard(0, 1);
+      }
+      return;
+    }
+    card.classList.add("settling");
+    placePracticeCard(fromX, 0);
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        placePracticeCard(0, 1);
+        window.setTimeout(function () {
+          practiceBusy = false;
+          card.classList.remove("settling");
+        }, 340);
+      });
+    });
+  }
+
+  function movePractice(dir) {
+    if (practiceBusy) return;
+    startPractice();
+    if (dir < 0 && practiceIndex <= 0) {
+      settlePracticeCard();
+      return;
+    }
+    var card = document.getElementById("practice-card");
+    var width = card ? card.getBoundingClientRect().width : 320;
+    var nextIndex = practiceIndex + dir;
+    if (dir > 0 && practiceIndex === practiceHistory.length - 1) {
+      practiceHistory.push(randomPracticeItem());
+      nextIndex = practiceHistory.length - 1;
+    }
+    if (prefersReduce() || !card) {
+      showPracticeAt(nextIndex, false);
+      return;
+    }
+    practiceBusy = true;
+    card.classList.remove("dragging");
+    card.classList.add("settling");
+    var exitX = dir > 0 ? width + 36 : -(width + 36);
+    var enterX = dir > 0 ? -(Math.min(48, width * 0.12)) : Math.min(48, width * 0.12);
+    placePracticeCard(exitX, 0);
+    window.setTimeout(function () {
+      finishPracticeMove(nextIndex, enterX);
+    }, 340);
+  }
+
+  function bindPractice() {
+    var card = document.getElementById("practice-card");
+    var prev = document.getElementById("practice-prev");
+    var next = document.getElementById("practice-next");
+    if (!card) return;
+    if (prev) prev.addEventListener("click", function () { movePractice(-1); });
+    if (next) next.addEventListener("click", function () { movePractice(1); });
+    card.addEventListener("pointerdown", function (event) {
+      if (practiceBusy) return;
+      practiceDrag = {
+        id: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        dx: 0,
+        moved: false,
+        lastX: event.clientX,
+        lastT: Date.now()
+      };
+      card.classList.add("dragging");
+      card.classList.remove("settling");
+      if (card.setPointerCapture) card.setPointerCapture(event.pointerId);
+    });
+    card.addEventListener("pointermove", function (event) {
+      if (!practiceDrag || practiceDrag.id !== event.pointerId) return;
+      var dx = event.clientX - practiceDrag.startX;
+      var dy = event.clientY - practiceDrag.startY;
+      if (!practiceDrag.moved && Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      practiceDrag.moved = true;
+      practiceDrag.dx = dx;
+      practiceDrag.lastX = event.clientX;
+      practiceDrag.lastT = Date.now();
+      var shown = dx > 0 ? dx : dx * 0.28;
+      placePracticeCard(shown, 1);
+    });
+    function endDrag(event) {
+      if (!practiceDrag || (event && practiceDrag.id !== event.pointerId)) return;
+      var dx = practiceDrag.dx;
+      var moved = practiceDrag.moved;
+      practiceDrag = null;
+      card.classList.remove("dragging");
+      if (!moved) {
+        settlePracticeCard();
+        revealPracticeAnswer();
+        return;
+      }
+      if (dx > 72) {
+        movePractice(1);
+        return;
+      }
+      settlePracticeCard();
+    }
+    card.addEventListener("pointerup", endDrag);
+    card.addEventListener("pointercancel", endDrag);
+  }
+
+  collectPracticeDeck();
+  bindPractice();
   prepareCardFaces();
   prepareCheckQuestions();
   shuffleQuizzes();
