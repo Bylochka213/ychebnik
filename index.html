@@ -352,21 +352,54 @@ html, body { overflow-x: hidden; }
 .study-btn.alt { background: #c4a46a; color: #243038; }
 .flips { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .flip {
+  position: relative;
+  overflow: hidden;
   background: transparent;
   min-height: 196px;
-  perspective: 800px;
   padding: 0;
 }
 .flip-inner {
   display: grid;
   min-height: 196px;
-  transition: transform .5s cubic-bezier(.22,.8,.28,1);
-  transform-style: preserve-3d;
+  transform: translate3d(0, 0, 0) scale(1);
+  transform-origin: 50% 50%;
 }
-.flip.on .flip-inner { transform: rotateY(180deg); }
+.flip.sucking .flip-inner {
+  animation: cardHole .75s cubic-bezier(.4, 0, .2, 1) both;
+}
+.hole {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #050505 0 46%, #1c1c1c 62%, rgba(8, 8, 8, 0) 74%);
+  box-shadow: 0 0 0 3px rgba(12, 12, 12, .28);
+  opacity: 0;
+  transform: translate3d(0, 0, 0) scale(.25);
+  pointer-events: none;
+}
+.flip.sucking .hole {
+  animation: holePulse .75s cubic-bezier(.4, 0, .2, 1) both;
+}
+@keyframes cardHole {
+  0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); opacity: 1; }
+  38% { transform: translate3d(0, 0, 0) scale(.18) rotate(16deg); opacity: .35; }
+  50% { transform: translate3d(0, 0, 0) scale(.04) rotate(24deg); opacity: 0; }
+  62% { transform: translate3d(0, 0, 0) scale(.18) rotate(-12deg); opacity: .4; }
+  100% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes holePulse {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(.25); }
+  36% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.2); }
+  50% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.45); }
+  72% { opacity: .55; transform: translate3d(0, 0, 0) scale(.7); }
+  100% { opacity: 0; transform: translate3d(0, 0, 0) scale(.2); }
+}
 .face {
   grid-area: 1 / 1;
-  backface-visibility: hidden;
   border-radius: 16px;
   padding: 18px 18px 20px;
   display: flex;
@@ -378,9 +411,10 @@ html, body { overflow-x: hidden; }
   font-weight: 600;
 }
 .front { background: #2f4d56; color: #f4f8f8; }
-.back { background: var(--paper); color: var(--ink); transform: rotateY(180deg); box-shadow: inset 0 0 0 1px var(--line); }
-.face small, .q small { color: #d7c08a; display: block; margin-bottom: 6px; font-size: 14px; font-weight: 700; }
-.back small { color: var(--accent-2); }
+.back { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); visibility: hidden; }
+.flip.on .front { visibility: hidden; }
+.flip.on .back { visibility: visible; }
+.q small { color: #d7c08a; display: block; margin-bottom: 6px; font-size: 14px; font-weight: 700; }
 .qa, .opt {
   display: block;
   width: 100%;
@@ -651,7 +685,8 @@ html, body { overflow-x: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .screen, .panel.on, .flip-inner, .progress-bar, .toast, .wrong-plaque, .eraser, .pencil, .check-surface, .side, .side-backdrop { transition: none; animation: none; filter: none; }
+  .screen, .panel.on, .flip-inner, .hole, .progress-bar, .toast, .wrong-plaque, .eraser, .pencil, .check-surface, .side, .side-backdrop { transition: none; animation: none; filter: none; }
+  .flip.sucking .flip-inner, .flip.sucking .hole { animation: none; }
   .wrong-plaque.fall { top: calc(100% + 90px); opacity: 0; }
   .check-block.erasing .check-surface, .check-block.writing .test-surface { clip-path: none; }
 }
@@ -767,7 +802,7 @@ html, body { overflow-x: hidden; }
   </div>
   <div class="panel" data-panel="itog">
     <p class="hint">Карточки скрывают итог. Нажми, чтобы перевернуть, и перескажи мысль своими словами.</p>
-    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога 1"><span class="flip-inner"><span class="face front"><small>Карточка 1</small>Нажми и вспомни мысль</span><span class="face back">История как наука изучает прошлое общества по источникам, а не по догадке.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 2"><span class="flip-inner"><span class="face front"><small>Карточка 2</small>Нажми и вспомни мысль</span><span class="face back">Объект есть историческая действительность в целом, предмет есть выделенная сторона этой действительности.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 3"><span class="flip-inner"><span class="face front"><small>Карточка 3</small>Нажми и вспомни мысль</span><span class="face back">Цель науки в достоверном знании о прошлом; задачи ведут от поиска источников к объяснению событий.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 4"><span class="flip-inner"><span class="face front"><small>Карточка 4</small>Нажми и вспомни мысль</span><span class="face back">Методы задают приемы работы, периодизация делит процесс на этапы, методология задает принципы познания.</span></span></button></div>
+    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">История как наука изучает прошлое общества по источникам, а не по догадке.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Объект есть историческая действительность в целом, предмет есть выделенная сторона этой действительности.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Цель науки в достоверном знании о прошлом; задачи ведут от поиска источников к объяснению событий.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Методы задают приемы работы, периодизация делит процесс на этапы, методология задает принципы познания.</span></span><span class="hole" aria-hidden="true"></span></button></div>
     <div class="study-actions">
       <button type="button" class="study-btn alt" data-tab-jump="check">Начать проверку</button>
     </div>
@@ -823,7 +858,7 @@ html, body { overflow-x: hidden; }
   </div>
   <div class="panel" data-panel="itog">
     <p class="hint">Карточки скрывают итог. Нажми, чтобы перевернуть, и перескажи мысль своими словами.</p>
-    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога 1"><span class="flip-inner"><span class="face front"><small>Карточка 1</small>Нажми и вспомни мысль</span><span class="face back">Государство Русь сложилось на основе развития восточных славян; условная дата объединения Киева и Новгорода есть 882 год.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 2"><span class="flip-inner"><span class="face front"><small>Карточка 2</small>Нажми и вспомни мысль</span><span class="face back">Первые князья собирали дань, подчиняли племена и строили отношения с Византией; Ольга упорядочила повинности.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 3"><span class="flip-inner"><span class="face front"><small>Карточка 3</small>Нажми и вспомни мысль</span><span class="face back">Крещение 988 года и правление Ярослава Мудрого укрепили государство, право и культуру.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 4"><span class="flip-inner"><span class="face front"><small>Карточка 4</small>Нажми и вспомни мысль</span><span class="face back">После 1132 года Русь вступила в раздробленность: земли сохраняли общую традицию, но потеряли политическое единство.</span></span></button></div>
+    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Государство Русь сложилось на основе развития восточных славян; условная дата объединения Киева и Новгорода есть 882 год.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Первые князья собирали дань, подчиняли племена и строили отношения с Византией; Ольга упорядочила повинности.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Крещение 988 года и правление Ярослава Мудрого укрепили государство, право и культуру.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">После 1132 года Русь вступила в раздробленность: земли сохраняли общую традицию, но потеряли политическое единство.</span></span><span class="hole" aria-hidden="true"></span></button></div>
     <div class="study-actions">
       <button type="button" class="study-btn alt" data-tab-jump="check">Начать проверку</button>
     </div>
@@ -879,7 +914,7 @@ html, body { overflow-x: hidden; }
   </div>
   <div class="panel" data-panel="itog">
     <p class="hint">Карточки скрывают итог. Нажми, чтобы перевернуть, и перескажи мысль своими словами.</p>
-    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога 1"><span class="flip-inner"><span class="face front"><small>Карточка 1</small>Нажми и вспомни мысль</span><span class="face back">Древнерусская культура соединила славянскую основу с христианской книжностью, храмом и иконой.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 2"><span class="flip-inner"><span class="face front"><small>Карточка 2</small>Нажми и вспомни мысль</span><span class="face back">После 988 года православие стало общей рамкой письменности, искусства и представлений о власти.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 3"><span class="flip-inner"><span class="face front"><small>Карточка 3</small>Нажми и вспомни мысль</span><span class="face back">Церковь сохраняла связи между землями в годы раздробленности, когда политическое единство ослабло.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 4"><span class="flip-inner"><span class="face front"><small>Карточка 4</small>Нажми и вспомни мысль</span><span class="face back">Общая вера и перенос церковного центра к усиливавшимся княжествам помогли позднейшему собиранию государства.</span></span></button></div>
+    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Древнерусская культура соединила славянскую основу с христианской книжностью, храмом и иконой.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">После 988 года православие стало общей рамкой письменности, искусства и представлений о власти.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Церковь сохраняла связи между землями в годы раздробленности, когда политическое единство ослабло.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Общая вера и перенос церковного центра к усиливавшимся княжествам помогли позднейшему собиранию государства.</span></span><span class="hole" aria-hidden="true"></span></button></div>
     <div class="study-actions">
       <button type="button" class="study-btn alt" data-tab-jump="check">Начать проверку</button>
     </div>
@@ -935,7 +970,7 @@ html, body { overflow-x: hidden; }
   </div>
   <div class="panel" data-panel="itog">
     <p class="hint">Карточки скрывают итог. Нажми, чтобы перевернуть, и перескажи мысль своими словами.</p>
-    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога 1"><span class="flip-inner"><span class="face front"><small>Карточка 1</small>Нажми и вспомни мысль</span><span class="face back">Раздробленная Русь не смогла остановить нашествие Батыя с 1237 по 1240 год и попала в зависимость от Орды.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 2"><span class="flip-inner"><span class="face front"><small>Карточка 2</small>Нажми и вспомни мысль</span><span class="face back">Зависимость держалась на дани, ярлыке и военной угрозе, хотя церковь и местные порядки в основном сохранились.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 3"><span class="flip-inner"><span class="face front"><small>Карточка 3</small>Нажми и вспомни мысль</span><span class="face back">Александр Невский остановил шведов в 1240 году и крестоносцев в 1242 году, выбрав жесткую оборону северо-запада.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 4"><span class="flip-inner"><span class="face front"><small>Карточка 4</small>Нажми и вспомни мысль</span><span class="face back">Сопротивление продолжалось, но преодоление ордынской власти стало делом уже следующих столетий.</span></span></button></div>
+    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Раздробленная Русь не смогла остановить нашествие Батыя с 1237 по 1240 год и попала в зависимость от Орды.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Зависимость держалась на дани, ярлыке и военной угрозе, хотя церковь и местные порядки в основном сохранились.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Александр Невский остановил шведов в 1240 году и крестоносцев в 1242 году, выбрав жесткую оборону северо-запада.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Сопротивление продолжалось, но преодоление ордынской власти стало делом уже следующих столетий.</span></span><span class="hole" aria-hidden="true"></span></button></div>
     <div class="study-actions">
       <button type="button" class="study-btn alt" data-tab-jump="check">Начать проверку</button>
     </div>
@@ -991,7 +1026,7 @@ html, body { overflow-x: hidden; }
   </div>
   <div class="panel" data-panel="itog">
     <p class="hint">Карточки скрывают итог. Нажми, чтобы перевернуть, и перескажи мысль своими словами.</p>
-    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога 1"><span class="flip-inner"><span class="face front"><small>Карточка 1</small>Нажми и вспомни мысль</span><span class="face back">Москва возвысилась в XIV веке, а после феодальной войны XV века стала главным центром объединения.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 2"><span class="flip-inner"><span class="face front"><small>Карточка 2</small>Нажми и вспомни мысль</span><span class="face back">Иван III присоединил Новгород и Тверь и в 1480 году покончил с ордынской зависимостью.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 3"><span class="flip-inner"><span class="face front"><small>Карточка 3</small>Нажми и вспомни мысль</span><span class="face back">Судебник 1497 года стал первым общерусским законом нового государства.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 4"><span class="flip-inner"><span class="face front"><small>Карточка 4</small>Нажми и вспомни мысль</span><span class="face back">Василий III присоединил Псков, Смоленск и Рязань; к началу XVI века сложилось единое Русское государство.</span></span></button></div>
+    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Москва возвысилась в XIV веке, а после феодальной войны XV века стала главным центром объединения.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Иван III присоединил Новгород и Тверь и в 1480 году покончил с ордынской зависимостью.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Судебник 1497 года стал первым общерусским законом нового государства.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Василий III присоединил Псков, Смоленск и Рязань; к началу XVI века сложилось единое Русское государство.</span></span><span class="hole" aria-hidden="true"></span></button></div>
     <div class="study-actions">
       <button type="button" class="study-btn alt" data-tab-jump="check">Начать проверку</button>
     </div>
@@ -1047,7 +1082,7 @@ html, body { overflow-x: hidden; }
   </div>
   <div class="panel" data-panel="itog">
     <p class="hint">Карточки скрывают итог. Нажми, чтобы перевернуть, и перескажи мысль своими словами.</p>
-    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога 1"><span class="flip-inner"><span class="face front"><small>Карточка 1</small>Нажми и вспомни мысль</span><span class="face back">Взятие Казани в 1552 году и присоединение Астрахани в 1556 году отдали России волжский путь.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 2"><span class="flip-inner"><span class="face front"><small>Карточка 2</small>Нажми и вспомни мысль</span><span class="face back">Поход Ермака открыл присоединение Сибири, но закрепление края растянулось на последующие годы.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 3"><span class="flip-inner"><span class="face front"><small>Карточка 3</small>Нажми и вспомни мысль</span><span class="face back">Ливонская война с 1558 по 1583 год не дала выхода к Балтике и истощила страну.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 4"><span class="flip-inner"><span class="face front"><small>Карточка 4</small>Нажми и вспомни мысль</span><span class="face back">Крымская угроза сохранилась; Тявзинский мир 1595 года лишь частично вернул утраченное на северо-западе.</span></span></button></div>
+    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Взятие Казани в 1552 году и присоединение Астрахани в 1556 году отдали России волжский путь.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Поход Ермака открыл присоединение Сибири, но закрепление края растянулось на последующие годы.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Ливонская война с 1558 по 1583 год не дала выхода к Балтике и истощила страну.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Крымская угроза сохранилась; Тявзинский мир 1595 года лишь частично вернул утраченное на северо-западе.</span></span><span class="hole" aria-hidden="true"></span></button></div>
     <div class="study-actions">
       <button type="button" class="study-btn alt" data-tab-jump="check">Начать проверку</button>
     </div>
@@ -1103,7 +1138,7 @@ html, body { overflow-x: hidden; }
   </div>
   <div class="panel" data-panel="itog">
     <p class="hint">Карточки скрывают итог. Нажми, чтобы перевернуть, и перескажи мысль своими словами.</p>
-    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога 1"><span class="flip-inner"><span class="face front"><small>Карточка 1</small>Нажми и вспомни мысль</span><span class="face back">В 1547 году Иван IV стал первым русским царем и после московских потрясений начал реформы.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 2"><span class="flip-inner"><span class="face front"><small>Карточка 2</small>Нажми и вспомни мысль</span><span class="face back">Избранная рада провела Судебник 1550 года, военные и земские преобразования, укрепила приказы.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 3"><span class="flip-inner"><span class="face front"><small>Карточка 3</small>Нажми и вспомни мысль</span><span class="face back">Опричнина с 1565 по 1572 год обернулась террором, хозяйственным разорением и страхом перед властью.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 4"><span class="flip-inner"><span class="face front"><small>Карточка 4</small>Нажми и вспомни мысль</span><span class="face back">К 1584 году страна была ослаблена, а династический кризис подготовил почву для Смуты.</span></span></button></div>
+    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">В 1547 году Иван IV стал первым русским царем и после московских потрясений начал реформы.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Избранная рада провела Судебник 1550 года, военные и земские преобразования, укрепила приказы.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Опричнина с 1565 по 1572 год обернулась террором, хозяйственным разорением и страхом перед властью.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">К 1584 году страна была ослаблена, а династический кризис подготовил почву для Смуты.</span></span><span class="hole" aria-hidden="true"></span></button></div>
     <div class="study-actions">
       <button type="button" class="study-btn alt" data-tab-jump="check">Начать проверку</button>
     </div>
@@ -1159,7 +1194,7 @@ html, body { overflow-x: hidden; }
   </div>
   <div class="panel" data-panel="itog">
     <p class="hint">Карточки скрывают итог. Нажми, чтобы перевернуть, и перескажи мысль своими словами.</p>
-    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога 1"><span class="flip-inner"><span class="face front"><small>Карточка 1</small>Нажми и вспомни мысль</span><span class="face back">Смута началась с пресечения династии в 1598 году и усилилась голодом, самозванцами и восстаниями.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 2"><span class="flip-inner"><span class="face front"><small>Карточка 2</small>Нажми и вспомни мысль</span><span class="face back">После Лжедмитрия I и Шуйского страна раскололась, а затем пережила открытую иностранную интервенцию.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 3"><span class="flip-inner"><span class="face front"><small>Карточка 3</small>Нажми и вспомни мысль</span><span class="face back">Второе ополчение Минина и Пожарского в 1612 году освободило Москву.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 4"><span class="flip-inner"><span class="face front"><small>Карточка 4</small>Нажми и вспомни мысль</span><span class="face back">Избрание Михаила Романова в 1613 году открыло выход из кризиса, хотя мир с соседями пришел лишь в 1617 и 1618 годах.</span></span></button></div>
+    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Смута началась с пресечения династии в 1598 году и усилилась голодом, самозванцами и восстаниями.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">После Лжедмитрия I и Шуйского страна раскололась, а затем пережила открытую иностранную интервенцию.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Второе ополчение Минина и Пожарского в 1612 году освободило Москву.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Избрание Михаила Романова в 1613 году открыло выход из кризиса, хотя мир с соседями пришел лишь в 1617 и 1618 годах.</span></span><span class="hole" aria-hidden="true"></span></button></div>
     <div class="study-actions">
       <button type="button" class="study-btn alt" data-tab-jump="check">Начать проверку</button>
     </div>
@@ -1215,7 +1250,7 @@ html, body { overflow-x: hidden; }
   </div>
   <div class="panel" data-panel="itog">
     <p class="hint">Карточки скрывают итог. Нажми, чтобы перевернуть, и перескажи мысль своими словами.</p>
-    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога 1"><span class="flip-inner"><span class="face front"><small>Карточка 1</small>Нажми и вспомни мысль</span><span class="face back">При Михаиле Романове государство восстанавливало хозяйство, налоги и управление после Смуты.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 2"><span class="flip-inner"><span class="face front"><small>Карточка 2</small>Нажми и вспомни мысль</span><span class="face back">Соборное уложение 1649 года закрепило крепостное право и сословный строй.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 3"><span class="flip-inner"><span class="face front"><small>Карточка 3</small>Нажми и вспомни мысль</span><span class="face back">Раскол, Медный бунт и восстание Разина показали глубину внутренних противоречий.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 4"><span class="flip-inner"><span class="face front"><small>Карточка 4</small>Нажми и вспомни мысль</span><span class="face back">Переяславская рада 1654 года и Андрусовское перемирие 1667 года вернули Смоленск и привели к присоединению Левобережной Украины.</span></span></button></div>
+    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">При Михаиле Романове государство восстанавливало хозяйство, налоги и управление после Смуты.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Соборное уложение 1649 года закрепило крепостное право и сословный строй.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Раскол, Медный бунт и восстание Разина показали глубину внутренних противоречий.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Переяславская рада 1654 года и Андрусовское перемирие 1667 года вернули Смоленск и привели к присоединению Левобережной Украины.</span></span><span class="hole" aria-hidden="true"></span></button></div>
     <div class="study-actions">
       <button type="button" class="study-btn alt" data-tab-jump="check">Начать проверку</button>
     </div>
@@ -1271,7 +1306,7 @@ html, body { overflow-x: hidden; }
   </div>
   <div class="panel" data-panel="itog">
     <p class="hint">Карточки скрывают итог. Нажми, чтобы перевернуть, и перескажи мысль своими словами.</p>
-    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога 1"><span class="flip-inner"><span class="face front"><small>Карточка 1</small>Нажми и вспомни мысль</span><span class="face back">Азовские походы 1695 и 1696 годов дали России крепость на юге, но Черное море осталось закрытым.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 2"><span class="flip-inner"><span class="face front"><small>Карточка 2</small>Нажми и вспомни мысль</span><span class="face back">Поражение под Нарвой в 1700 году заставило Петра перестроить армию и хозяйство.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 3"><span class="flip-inner"><span class="face front"><small>Карточка 3</small>Нажми и вспомни мысль</span><span class="face back">Полтавская победа 1709 года и Ништадтский мир 1721 года закрепили Россию на Балтике.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 4"><span class="flip-inner"><span class="face front"><small>Карточка 4</small>Нажми и вспомни мысль</span><span class="face back">Прутский поход 1711 года закончился потерей Азова; Персидский поход расширил влияние на Каспии лишь временно.</span></span></button></div>
+    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Азовские походы 1695 и 1696 годов дали России крепость на юге, но Черное море осталось закрытым.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Поражение под Нарвой в 1700 году заставило Петра перестроить армию и хозяйство.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Полтавская победа 1709 года и Ништадтский мир 1721 года закрепили Россию на Балтике.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Прутский поход 1711 года закончился потерей Азова; Персидский поход расширил влияние на Каспии лишь временно.</span></span><span class="hole" aria-hidden="true"></span></button></div>
     <div class="study-actions">
       <button type="button" class="study-btn alt" data-tab-jump="check">Начать проверку</button>
     </div>
@@ -1327,7 +1362,7 @@ html, body { overflow-x: hidden; }
   </div>
   <div class="panel" data-panel="itog">
     <p class="hint">Карточки скрывают итог. Нажми, чтобы перевернуть, и перескажи мысль своими словами.</p>
-    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога 1"><span class="flip-inner"><span class="face front"><small>Карточка 1</small>Нажми и вспомни мысль</span><span class="face back">Петр создал регулярную армию и флот, а для их содержания развивал мануфактуры и усиливал налоги.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 2"><span class="flip-inner"><span class="face front"><small>Карточка 2</small>Нажми и вспомни мысль</span><span class="face back">Сенат, губернии, коллегии и Синод перестроили управление и подчинили церковь государству.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 3"><span class="flip-inner"><span class="face front"><small>Карточка 3</small>Нажми и вспомни мысль</span><span class="face back">Табель о рангах 1722 года связала чин со службой, а указ о престолонаследии изменил порядок передачи власти.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 4"><span class="flip-inner"><span class="face front"><small>Карточка 4</small>Нажми и вспомни мысль</span><span class="face back">Реформы укрепили абсолютизм и военную мощь, но сохранили крепостное право и легли тяжелым бременем на население.</span></span></button></div>
+    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Петр создал регулярную армию и флот, а для их содержания развивал мануфактуры и усиливал налоги.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Сенат, губернии, коллегии и Синод перестроили управление и подчинили церковь государству.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Табель о рангах 1722 года связала чин со службой, а указ о престолонаследии изменил порядок передачи власти.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Реформы укрепили абсолютизм и военную мощь, но сохранили крепостное право и легли тяжелым бременем на население.</span></span><span class="hole" aria-hidden="true"></span></button></div>
     <div class="study-actions">
       <button type="button" class="study-btn alt" data-tab-jump="check">Начать проверку</button>
     </div>
@@ -1383,7 +1418,7 @@ html, body { overflow-x: hidden; }
   </div>
   <div class="panel" data-panel="itog">
     <p class="hint">Карточки скрывают итог. Нажми, чтобы перевернуть, и перескажи мысль своими словами.</p>
-    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога 1"><span class="flip-inner"><span class="face front"><small>Карточка 1</small>Нажми и вспомни мысль</span><span class="face back">После смерти Петра I в 1725 году отсутствие твердого порядка наследования открыло эпоху переворотов.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 2"><span class="flip-inner"><span class="face front"><small>Карточка 2</small>Нажми и вспомни мысль</span><span class="face back">Гвардия и придворные группы возводили на престол Екатерину I, Петра II, Анну Иоанновну, Ивана VI, Елизавету и Петра III.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 3"><span class="flip-inner"><span class="face front"><small>Карточка 3</small>Нажми и вспомни мысль</span><span class="face back">Попытка верховников ограничить власть Анны Иоанновны кондициями провалилась.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 4"><span class="flip-inner"><span class="face front"><small>Карточка 4</small>Нажми и вспомни мысль</span><span class="face back">Манифест 1762 года освободил дворян от обязательной службы; в том же году переворот привел к власти Екатерину II.</span></span></button></div>
+    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">После смерти Петра I в 1725 году отсутствие твердого порядка наследования открыло эпоху переворотов.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Гвардия и придворные группы возводили на престол Екатерину I, Петра II, Анну Иоанновну, Ивана VI, Елизавету и Петра III.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Попытка верховников ограничить власть Анны Иоанновны кондициями провалилась.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Манифест 1762 года освободил дворян от обязательной службы; в том же году переворот привел к власти Екатерину II.</span></span><span class="hole" aria-hidden="true"></span></button></div>
     <div class="study-actions">
       <button type="button" class="study-btn alt" data-tab-jump="check">Начать проверку</button>
     </div>
@@ -1439,7 +1474,7 @@ html, body { overflow-x: hidden; }
   </div>
   <div class="panel" data-panel="itog">
     <p class="hint">Карточки скрывают итог. Нажми, чтобы перевернуть, и перескажи мысль своими словами.</p>
-    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога 1"><span class="flip-inner"><span class="face front"><small>Карточка 1</small>Нажми и вспомни мысль</span><span class="face back">Семилетняя война показала силу русской армии, но Петр III в 1762 году вернул Пруссии завоевания.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 2"><span class="flip-inner"><span class="face front"><small>Карточка 2</small>Нажми и вспомни мысль</span><span class="face back">Войны с Османской империей с 1768 по 1774 и с 1787 по 1791 год и присоединение Крыма в 1783 году открыли России Черное море.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 3"><span class="flip-inner"><span class="face front"><small>Карточка 3</small>Нажми и вспомни мысль</span><span class="face back">Разделы Речи Посполитой 1772, 1793 и 1795 годов уничтожили это государство и расширили западные владения России.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 4"><span class="flip-inner"><span class="face front"><small>Карточка 4</small>Нажми и вспомни мысль</span><span class="face back">К концу века Россия стала великой европейской державой, а при Павле I уже участвовала в войнах против революционной Франции.</span></span></button></div>
+    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Семилетняя война показала силу русской армии, но Петр III в 1762 году вернул Пруссии завоевания.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Войны с Османской империей с 1768 по 1774 и с 1787 по 1791 год и присоединение Крыма в 1783 году открыли России Черное море.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Разделы Речи Посполитой 1772, 1793 и 1795 годов уничтожили это государство и расширили западные владения России.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">К концу века Россия стала великой европейской державой, а при Павле I уже участвовала в войнах против революционной Франции.</span></span><span class="hole" aria-hidden="true"></span></button></div>
     <div class="study-actions">
       <button type="button" class="study-btn alt" data-tab-jump="check">Начать проверку</button>
     </div>
@@ -1495,7 +1530,7 @@ html, body { overflow-x: hidden; }
   </div>
   <div class="panel" data-panel="itog">
     <p class="hint">Карточки скрывают итог. Нажми, чтобы перевернуть, и перескажи мысль своими словами.</p>
-    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога 1"><span class="flip-inner"><span class="face front"><small>Карточка 1</small>Нажми и вспомни мысль</span><span class="face back">Екатерина II правила в духе просвещенного абсолютизма, сохраняя самодержавие и опору на дворянство.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 2"><span class="flip-inner"><span class="face front"><small>Карточка 2</small>Нажми и вспомни мысль</span><span class="face back">Уложенная комиссия 1767 года не создала нового уложения, но стала важной попыткой законотворчества.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 3"><span class="flip-inner"><span class="face front"><small>Карточка 3</small>Нажми и вспомни мысль</span><span class="face back">После восстания Пугачева губернская реформа 1775 года укрепила местную власть.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 4"><span class="flip-inner"><span class="face front"><small>Карточка 4</small>Нажми и вспомни мысль</span><span class="face back">Жалованные грамоты 1785 года закрепили золотой век дворянства, а крепостное право при Екатерине расширилось.</span></span></button></div>
+    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Екатерина II правила в духе просвещенного абсолютизма, сохраняя самодержавие и опору на дворянство.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Уложенная комиссия 1767 года не создала нового уложения, но стала важной попыткой законотворчества.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">После восстания Пугачева губернская реформа 1775 года укрепила местную власть.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Жалованные грамоты 1785 года закрепили золотой век дворянства, а крепостное право при Екатерине расширилось.</span></span><span class="hole" aria-hidden="true"></span></button></div>
     <div class="study-actions">
       <button type="button" class="study-btn alt" data-tab-jump="check">Начать проверку</button>
     </div>
@@ -1551,7 +1586,7 @@ html, body { overflow-x: hidden; }
   </div>
   <div class="panel" data-panel="itog">
     <p class="hint">Карточки скрывают итог. Нажми, чтобы перевернуть, и перескажи мысль своими словами.</p>
-    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога 1"><span class="flip-inner"><span class="face front"><small>Карточка 1</small>Нажми и вспомни мысль</span><span class="face back">В XVIII веке русская культура стала светской, а государство взяло на себя создание школ, печати и научных учреждений.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 2"><span class="flip-inner"><span class="face front"><small>Карточка 2</small>Нажми и вспомни мысль</span><span class="face back">Академия наук, Московский университет и Академия художеств закрепили новую систему знания и искусства.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 3"><span class="flip-inner"><span class="face front"><small>Карточка 3</small>Нажми и вспомни мысль</span><span class="face back">Литература прошла путь от классицизма к сентиментализму, театр и портрет стали важными явлениями общественной жизни.</span></span></button><button type="button" class="flip" aria-label="Карточка итога 4"><span class="flip-inner"><span class="face front"><small>Карточка 4</small>Нажми и вспомни мысль</span><span class="face back">Барокко и классицизм изменили облик столиц и усадеб; культура века была блестящей и одновременно сословной.</span></span></button></div>
+    <div class="flips"><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">В XVIII веке русская культура стала светской, а государство взяло на себя создание школ, печати и научных учреждений.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Академия наук, Московский университет и Академия художеств закрепили новую систему знания и искусства.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Литература прошла путь от классицизма к сентиментализму, театр и портрет стали важными явлениями общественной жизни.</span></span><span class="hole" aria-hidden="true"></span></button><button type="button" class="flip" aria-label="Карточка итога"><span class="flip-inner"><span class="face front">Нажми и вспомни мысль</span><span class="face back">Барокко и классицизм изменили облик столиц и усадеб; культура века была блестящей и одновременно сословной.</span></span><span class="hole" aria-hidden="true"></span></button></div>
     <div class="study-actions">
       <button type="button" class="study-btn alt" data-tab-jump="check">Начать проверку</button>
     </div>
@@ -2039,6 +2074,42 @@ html, body { overflow-x: hidden; }
     sidePanel.addEventListener("pointercancel", endSwipe);
   }
 
+
+  function markItogIfAllOpen(flip) {
+    var chapter = flip.closest(".chapter");
+    if (!chapter) return;
+    var cards = chapter.querySelectorAll(".flip");
+    var opened = 0;
+    for (var f = 0; f < cards.length; f++) if (cards[f].classList.contains("on")) opened++;
+    if (opened === cards.length) {
+      var num = chapter.getAttribute("data-index");
+      if (setLevel(num, 50)) showToast("Глава " + num + ": итог прочитан, прогресс 50%");
+    }
+  }
+
+  function playCardFlip(flip) {
+    if (!flip || flip.classList.contains("busy")) return;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var nextOn = !flip.classList.contains("on");
+    if (reduce) {
+      flip.classList.toggle("on", nextOn);
+      flip.setAttribute("aria-pressed", nextOn ? "true" : "false");
+      markItogIfAllOpen(flip);
+      return;
+    }
+    flip.classList.add("busy", "sucking");
+    window.clearTimeout(flip._flipMid);
+    window.clearTimeout(flip._flipEnd);
+    flip._flipMid = window.setTimeout(function () {
+      flip.classList.toggle("on", nextOn);
+      flip.setAttribute("aria-pressed", nextOn ? "true" : "false");
+      markItogIfAllOpen(flip);
+    }, 375);
+    flip._flipEnd = window.setTimeout(function () {
+      flip.classList.remove("busy", "sucking");
+    }, 750);
+  }
+
   document.body.addEventListener("click", function (event) {
     var goBtn = event.target.closest("[data-go]");
     if (goBtn) {
@@ -2057,17 +2128,7 @@ html, body { overflow-x: hidden; }
     }
     var flip = event.target.closest(".flip");
     if (flip) {
-      flip.classList.toggle("on");
-      var chapter = flip.closest(".chapter");
-      if (chapter) {
-        var cards = chapter.querySelectorAll(".flip");
-        var opened = 0;
-        for (var f = 0; f < cards.length; f++) if (cards[f].classList.contains("on")) opened++;
-        if (opened === cards.length) {
-          var num = chapter.getAttribute("data-index");
-          if (setLevel(num, 50)) showToast("Глава " + num + ": итог прочитан, прогресс 50%");
-        }
-      }
+      playCardFlip(flip);
       return;
     }
     var qa = event.target.closest(".qa");
