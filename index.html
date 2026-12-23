@@ -495,7 +495,8 @@ html, body { overflow-x: hidden; }
   top: 0;
 }
 .typing-line .type-live::after,
-.quiz.typing .type-live::after {
+.quiz.typing .type-live::after,
+.final-q.typing .type-live::after {
   content: "";
   display: inline-block;
   width: 0.08em;
@@ -758,7 +759,7 @@ html, body { overflow-x: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   .screen, .panel.on, .flip-inner, .hole, .drop, .face-typed, .type-live, .progress-bar, .toast, .wrong-plaque, .eraser, .pencil, .check-surface, .side, .side-backdrop { transition: none; animation: none; filter: none; }
-  .flip.sucking .flip-inner, .flip.sucking .hole, .flip.sucking .drop, .face.typing .face-typed::after, .typing-line .type-live::after, .quiz.typing .type-live::after { animation: none; }
+  .flip.sucking .flip-inner, .flip.sucking .hole, .flip.sucking .drop, .face.typing .face-typed::after, .typing-line .type-live::after, .quiz.typing .type-live::after, .final-q.typing .type-live::after { animation: none; }
   .wrong-plaque.fall { top: calc(100% + 90px); opacity: 0; }
   .check-block.erasing .check-surface, .check-block.writing .test-surface { clip-path: none; }
 }
@@ -1957,6 +1958,44 @@ html, body { overflow-x: hidden; }
     }
     var chosen = document.querySelector('.variant-btn[data-variant="' + num + '"]');
     if (chosen) chosen.scrollIntoView({ block: "start" });
+    typeFinalQuiz(box);
+  }
+
+  function typeFinalQuiz(box) {
+    if (!box) return;
+    var reduce = prefersReduce();
+    var questions = box.querySelectorAll(".final-q");
+    for (var i = 0; i < questions.length; i++) {
+      var question = questions[i];
+      var text = question.querySelector("p");
+      var opts = question.querySelectorAll(".opt");
+      wrapTypeText(text);
+      for (var k = 0; k < opts.length; k++) wrapTypeText(opts[k]);
+      question.classList.add("typing");
+      if (!reduce) {
+        var live = text.querySelector(".type-live");
+        if (live) live.textContent = "";
+        for (var c = 0; c < opts.length; c++) {
+          var oLive = opts[c].querySelector(".type-live");
+          if (oLive) oLive.textContent = "";
+        }
+      }
+      (function (qNode, pNode, optNodes) {
+        typeHost(pNode, reduce, function () {
+          var left = optNodes.length;
+          if (!left) {
+            qNode.classList.remove("typing");
+            return;
+          }
+          for (var n = 0; n < optNodes.length; n++) {
+            typeHost(optNodes[n], reduce, function () {
+              left--;
+              if (!left) qNode.classList.remove("typing");
+            });
+          }
+        });
+      })(question, text, opts);
+    }
   }
 
   function answerFinal(opt) {
@@ -2184,6 +2223,49 @@ html, body { overflow-x: hidden; }
     return flip.querySelector(flip.classList.contains("on") ? ".back" : ".front");
   }
 
+  function clearTypeClock(host) {
+    if (!host) return;
+    if (host._typeTimer) {
+      clearTimeout(host._typeTimer);
+      host._typeTimer = 0;
+    }
+    if (host._typeRaf) {
+      cancelAnimationFrame(host._typeRaf);
+      host._typeRaf = 0;
+    }
+  }
+
+  function typeEven(host, live, full, instant, done, typingClass) {
+    clearTypeClock(host);
+    if (!live || instant) {
+      if (live) live.textContent = full;
+      if (typingClass) host.classList.remove(typingClass);
+      if (done) done();
+      return;
+    }
+    if (typingClass) host.classList.add(typingClass);
+    live.textContent = "";
+    if (!full.length) {
+      if (typingClass) host.classList.remove(typingClass);
+      if (done) done();
+      return;
+    }
+    var i = 0;
+    var step = Math.max(12, Math.min(18, Math.round(680 / full.length)));
+    function tick() {
+      i += 1;
+      live.textContent = full.slice(0, i);
+      if (i < full.length) {
+        host._typeTimer = setTimeout(tick, step);
+        return;
+      }
+      host._typeTimer = 0;
+      if (typingClass) host.classList.remove(typingClass);
+      if (done) done();
+    }
+    host._typeTimer = setTimeout(tick, step);
+  }
+
   function showFaceText(face, instant, done) {
     if (!face) {
       if (done) done();
@@ -2191,32 +2273,7 @@ html, body { overflow-x: hidden; }
     }
     var typed = face.querySelector(".face-typed");
     var full = face.getAttribute("data-full") || "";
-    if (face._typeRaf) cancelAnimationFrame(face._typeRaf);
-    face._typeRaf = 0;
-    if (!typed || instant) {
-      if (typed) typed.textContent = full;
-      face.classList.remove("typing");
-      if (done) done();
-      return;
-    }
-    face.classList.add("typing");
-    typed.textContent = "";
-    var start = 0;
-    var duration = Math.min(740, Math.max(460, full.length * 8));
-    function tick(now) {
-      if (!start) start = now;
-      var p = Math.min(1, (now - start) / duration);
-      typed.textContent = full.slice(0, Math.floor(full.length * p));
-      if (p < 1) {
-        face._typeRaf = requestAnimationFrame(tick);
-        return;
-      }
-      typed.textContent = full;
-      face.classList.remove("typing");
-      face._typeRaf = 0;
-      if (done) done();
-    }
-    face._typeRaf = requestAnimationFrame(tick);
+    typeEven(face, typed, full, instant || !typed, done, "typing");
   }
 
   function prefersReduce() {
@@ -2257,32 +2314,7 @@ html, body { overflow-x: hidden; }
     }
     var live = host.querySelector(".type-live");
     var full = host.getAttribute("data-full") || "";
-    if (host._typeRaf) cancelAnimationFrame(host._typeRaf);
-    host._typeRaf = 0;
-    if (!live || instant) {
-      if (live) live.textContent = full;
-      host.classList.remove("typing-line");
-      if (done) done();
-      return;
-    }
-    host.classList.add("typing-line");
-    live.textContent = "";
-    var start = 0;
-    var duration = Math.min(680, Math.max(380, full.length * 8));
-    function tick(now) {
-      if (!start) start = now;
-      var p = Math.min(1, (now - start) / duration);
-      live.textContent = full.slice(0, Math.floor(full.length * p));
-      if (p < 1) {
-        host._typeRaf = requestAnimationFrame(tick);
-        return;
-      }
-      live.textContent = full;
-      host.classList.remove("typing-line");
-      host._typeRaf = 0;
-      if (done) done();
-    }
-    host._typeRaf = requestAnimationFrame(tick);
+    typeEven(host, live, full, instant || !live, done, "typing-line");
   }
 
   function prepareCheckQuestions() {
